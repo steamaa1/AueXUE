@@ -150,7 +150,7 @@ onUnmounted(() => {
     class="sakura-music"
     :class="[`sakura-music--${position}`, { 'is-open': open }]"
   >
-    <div v-show="open" class="sakura-music__panel">
+    <div v-show="open" class="sakura-music__panel" :class="{ 'is-loading': loading }">
       <div class="sakura-music__head">
         <span class="sakura-music__title">正在播放</span>
         <button type="button" class="sakura-music__close" aria-label="收起播放器" @click="toggle">
@@ -236,6 +236,12 @@ onUnmounted(() => {
     box-shadow: 0 14px 36px rgba(0, 0, 0, 0.16);
     padding: 0.6rem 0.7rem 0.8rem;
     overflow: hidden;
+    transition: width 0.25s ease;
+
+    /* 加载中的面板收窄，加载完成后恢复常规宽度 */
+    &.is-loading {
+      width: min(240px, calc(100vw - 32px));
+    }
   }
 
   &__head {

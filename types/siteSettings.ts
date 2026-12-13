@@ -95,6 +95,10 @@ export interface HomeSettings {
   layout: 'cards' | 'list' | 'timeline'
   /** list 布局时是否显示右侧栏（随机文章 + 标签云） */
   listSidebar: boolean
+  /** 卡片尺寸：compact = 紧凑；normal = 正常；wide = 宽大（仅 cards 布局生效） */
+  cardSize: 'compact' | 'normal' | 'wide'
+  /** 封面与标题位置：side = 左右（封面左、标题右）；stack = 上下（封面上、标题下） */
+  cardLayout: 'side' | 'stack'
 }
 
 /** 系列的封面与简介（每个系列一条，文章通过 frontmatter.series 关联） */
@@ -229,20 +233,8 @@ export interface SiteSettings {
   /** 系列页 */
   series: SeriesSettings
   /** 固定位置音乐播放器 */
-export interface MusicSettings {
-  /** 是否显示播放器 */
-  enable: boolean
-  /** 音乐平台：netease / tencent / kugou 等 */
-  server: string
-  /** 资源类型：playlist / album / song */
-  type: string
-  /** 歌单 / 专辑 / 单曲 ID */
-  id: string
-  /** 播放器停靠位置 */
-  position: 'left' | 'right'
-}
-
-/** 首页布局 */
+  music: MusicSettings
+  /** 首页布局 */
   home: HomeSettings
   /** 各列表页样式 */
   pageStyles: {

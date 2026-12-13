@@ -181,9 +181,13 @@ export default defineValaxyConfig({
     },
   },
 
-  // 移动端首页公告滚动条：优先取后台「站点设置 → 滚动与交互」
+  // 首页布局：布局样式、卡片尺寸与图文排列，优先取后台「站点设置 → 首页布局」
   home: {
     mobileNoticeTicker: gen.interaction?.mobileNoticeTicker ?? false,
+    layout: pick(gen.home?.layout, 'cards'),
+    listSidebar: gen.home?.listSidebar !== false,
+    cardSize: pick(gen.home?.cardSize, 'normal'),
+    cardLayout: pick(gen.home?.cardLayout, 'side'),
   },
 
   // 友链相关（随机排序、分组布局）全部由后台「友链管理」维护，数据存 R2 的 links frontmatter，

@@ -257,13 +257,6 @@ const visitorItems = computed(() => {
       </a>
     </div>
 
-    <!-- RSS / MAP 快捷链接 -->
-    <p class="sakura-footer-quicknav">
-      <a href="/atom.xml">RSS</a>
-      <span aria-hidden="true">|</span>
-      <a href="/sitemap.xml">MAP</a>
-    </p>
-
     <slot />
   </footer>
 </template>
@@ -295,28 +288,6 @@ const visitorItems = computed(() => {
       color: #fff;
       background: var(--va-c-primary);
     }
-  }
-}
-
-/* RSS / MAP 快捷链接 */
-.sakura-footer-quicknav {
-  display: flex;
-  justify-content: center;
-  gap: 0.5rem;
-  margin: 0.6rem 0 0;
-  font-size: 0.75rem;
-
-  a {
-    color: var(--va-c-text-light);
-    text-decoration: none;
-
-    &:hover {
-      color: var(--va-c-primary);
-    }
-  }
-
-  span {
-    opacity: 0.4;
   }
 }
 

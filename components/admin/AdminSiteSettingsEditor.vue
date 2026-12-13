@@ -314,6 +314,26 @@ const socialCount = computed(() => form.value.social.length)
       <div v-if="form.home.layout === 'list'" class="site-settings__checks">
         <label><input v-model="form.home.listSidebar" type="checkbox"> 显示右侧栏（随机文章 + 标签云）</label>
       </div>
+      <div v-if="form.home.layout === 'cards'" class="site-settings__grid">
+        <label class="site-settings__field">
+          <span>文章卡片尺寸</span>
+          <select v-model="form.home.cardSize">
+            <option value="compact">紧凑</option>
+            <option value="normal">正常</option>
+            <option value="wide">宽大</option>
+          </select>
+        </label>
+        <label class="site-settings__field">
+          <span>封面与标题位置过渡</span>
+          <select v-model="form.home.cardLayout">
+            <option value="side">左右过渡（封面左、标题右）</option>
+            <option value="stack">上下过渡（封面上、标题下）</option>
+          </select>
+        </label>
+      </div>
+      <p v-if="form.home.layout === 'cards'" class="site-settings__hint">
+        卡片尺寸同时调整卡片高度、封面占比与字号；保存后前台刷新即生效，仅影响首页卡片列表。
+      </p>
     </section>
 
     <section class="site-settings__section">

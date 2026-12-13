@@ -172,9 +172,14 @@ function normalizeMusic(raw: Record<string, unknown>, fallback: MusicSettings): 
 function normalizeHome(raw: Record<string, unknown>, fallback: HomeSettings): HomeSettings {
   const layout = String(raw.layout || '').trim()
   const allowed: HomeSettings['layout'][] = ['cards', 'list', 'timeline']
+  const cardSize = String(raw.cardSize || '').trim()
+  const cardSizeAllowed: HomeSettings['cardSize'][] = ['compact', 'normal', 'wide']
+  const cardLayout = String(raw.cardLayout || '').trim()
   return {
     layout: (allowed as string[]).includes(layout) ? (layout as HomeSettings['layout']) : fallback.layout,
     listSidebar: bool(raw.listSidebar, fallback.listSidebar),
+    cardSize: (cardSizeAllowed as string[]).includes(cardSize) ? (cardSize as HomeSettings['cardSize']) : fallback.cardSize,
+    cardLayout: cardLayout === 'stack' ? 'stack' : 'side',
   }
 }
 

@@ -131,6 +131,8 @@ export const DEFAULT_SITE_SETTINGS: SiteSettings = {
   home: {
     layout: 'cards',
     listSidebar: true,
+    cardSize: 'normal',
+    cardLayout: 'side',
   },
   series: {
     enable: true,

@@ -139,6 +139,8 @@ export function applySiteSettings(settings: SiteSettingsDetail | null) {
       mobileNoticeTicker: interaction.mobileNoticeTicker,
       layout: settings.home?.layout || 'cards',
       listSidebar: settings.home?.listSidebar !== false,
+      cardSize: settings.home?.cardSize || 'normal',
+      cardLayout: settings.home?.cardLayout || 'side',
     }
   }
 
