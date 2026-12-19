@@ -344,6 +344,11 @@ function onPreviewError(event: Event) {
   margin-top: 40px;
 }
 
+.links-preview-group {
+  --group-color: var(--sakura-color-primary);
+  --group-grid-gap: 18px 14px;
+}
+
 .links-preview-group__header {
   margin-bottom: 20px;
 
@@ -374,7 +379,7 @@ function onPreviewError(event: Event) {
   cursor: pointer;
 
   &:hover {
-    color: var(--sakura-color-primary, #fe9500);
+    color: var(--sakura-color-primary, #df9193);
   }
 }
 
@@ -395,7 +400,7 @@ function onPreviewError(event: Event) {
   margin: 0 0 8px;
   font-size: 1.15rem;
   font-weight: 700;
-  color: var(--sakura-color-primary, #fe9500);
+  color: var(--group-color, var(--sakura-color-primary, #df9193));
 }
 
 .links-preview-group__pin {
@@ -414,7 +419,7 @@ function onPreviewError(event: Event) {
   display: flex;
   flex-wrap: wrap;
   justify-content: flex-start;
-  gap: 18px 14px;
+  gap: var(--group-grid-gap, 18px 14px);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -447,12 +452,12 @@ function onPreviewError(event: Event) {
     }
 
     .links-preview-name {
-      color: var(--link-color, var(--sakura-color-primary, #fe9500));
+      color: var(--link-color, var(--sakura-color-primary, #df9193));
     }
   }
 
   &--admin:focus-visible {
-    outline: 2px solid var(--link-color, var(--sakura-color-primary, #fe9500));
+    outline: 2px solid var(--link-color, var(--sakura-color-primary, #df9193));
     outline-offset: 2px;
   }
 
@@ -470,8 +475,8 @@ function onPreviewError(event: Event) {
     transform: none !important;
 
     &:hover {
-      border-color: var(--sakura-color-primary, #fe9500);
-      color: var(--sakura-color-primary, #fe9500);
+      border-color: var(--sakura-color-primary, #df9193);
+      color: var(--sakura-color-primary, #df9193);
       background: oklch(97% 0.02 60);
 
       .links-preview-shot,
@@ -524,7 +529,7 @@ function onPreviewError(event: Event) {
   height: 32px;
   border-radius: 50%;
   object-fit: cover;
-  border: 2px solid var(--link-color, var(--sakura-color-primary, #fe9500));
+  border: 2px solid var(--link-color, var(--sakura-color-primary, #df9193));
   background: var(--va-c-bg, #fff);
 }
 
@@ -658,7 +663,7 @@ function onPreviewError(event: Event) {
     box-sizing: border-box;
     aspect-ratio: auto;
     padding: 12px 14px;
-    border: 1px solid color-mix(in srgb, var(--link-color, var(--sakura-color-primary, #fe9500)) 22%, transparent);
+    border: 1px solid color-mix(in srgb, var(--link-color, var(--sakura-color-primary, #df9193)) 22%, transparent);
     border-radius: 12px;
     background: var(--sakura-card-bg, var(--sakura-post-card-bg, var(--va-c-bg, #fff)));
     box-shadow: 0 2px 10px oklch(0% 0 0 / 4%);
@@ -671,11 +676,11 @@ function onPreviewError(event: Event) {
 
     &:hover {
       transform: translateY(-2px);
-      border-color: color-mix(in srgb, var(--link-color, var(--sakura-color-primary, #fe9500)) 42%, transparent);
+      border-color: color-mix(in srgb, var(--link-color, var(--sakura-color-primary, #df9193)) 42%, transparent);
       box-shadow: 0 8px 22px oklch(0% 0 0 / 10%);
 
       .links-preview-name {
-        color: var(--link-color, var(--sakura-color-primary, #fe9500));
+        color: var(--link-color, var(--sakura-color-primary, #df9193));
       }
 
       .links-preview-hover-shot {
@@ -777,7 +782,7 @@ function onPreviewError(event: Event) {
 
   /* simple 分组暗色适配 */
   .links-preview-group--simple .links-preview-card--simple {
-    border-color: color-mix(in srgb, var(--link-color, var(--sakura-color-primary, #fe9500)) 26%, transparent);
+    border-color: color-mix(in srgb, var(--link-color, var(--sakura-color-primary, #df9193)) 26%, transparent);
     background: oklch(26% 0.01 270);
     box-shadow: 0 2px 12px oklch(0% 0 0 / 22%);
   }

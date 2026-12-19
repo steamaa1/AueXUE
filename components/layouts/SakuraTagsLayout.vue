@@ -67,13 +67,13 @@ function displayTag(tag: string) {
 </script>
 
 <template>
-  <SakuraPage class="sakura-tags-page">
+  <SakuraPage class="sakura-tags-page sakura-taxonomy-page">
     <RouterView v-slot="{ Component }">
       <component :is="Component">
         <template #main-content>
           <slot name="content">
             <div>
-              <div class="sakura-text-light" text="center" p="2">
+              <div class="sakura-text-light sakura-taxonomy-count" text="center" p="2">
                 {{ t('counter.tags', Array.from(tags).length) }}
               </div>
 
@@ -97,7 +97,7 @@ function displayTag(tag: string) {
               </template>
 
               <template v-else>
-                <div class="items-end justify-center" flex="~ wrap" gap="1">
+                <div class="sakura-tags-list items-end justify-center" flex="~ wrap" gap="1">
                   <SakuraButton
                     v-for="([key, tag]) in Array.from(tags).sort()"
                     :key="key"
@@ -118,7 +118,7 @@ function displayTag(tag: string) {
 
         <template #main-nav-before>
           <slot name="post">
-            <div v-if="curTag">
+            <div v-if="curTag" class="sakura-tags-posts">
               <SakuraPostList :posts="filteredPosts" />
             </div>
           </slot>
@@ -130,31 +130,13 @@ function displayTag(tag: string) {
 
 <style lang="scss" scoped>
 .sakura-tags-list {
+  width: 100%;
+  max-width: var(--sakura-content-max-width, 960px);
   margin-top: 0.5rem;
   margin-bottom: 0.5rem;
-}
-
-.sakura-tag-button {
-  color: var(--sakura-tag-color) !important;
-  background-color: var(--sakura-tag-bg);
-  line-height: 1.75rem;
-  transition:
-    color 0.3s ease-in-out,
-    color-border 0.2s ease-in-out;
-
-  &:hover {
-    color: var(--sakura-tag-color, var(--sakura-color-primary)) !important;
-    border-color: var(--sakura-tag-color, var(--sakura-color-primary));
-  }
-
-  &.clicked {
-    color: var(--sakura-tag-color, var(--sakura-color-primary)) !important;
-    border-color: var(--sakura-tag-color, var(--sakura-color-primary));
-  }
-
-  &::before {
-    content: '#';
-  }
+  margin-inline: auto;
+  padding-inline: var(--sakura-content-padding-x, 16px);
+  box-sizing: border-box;
 }
 </style>
 
@@ -168,10 +150,100 @@ function displayTag(tag: string) {
   .sakura-page-content {
     width: 100%;
     max-width: none;
+    padding: 0 0 48px;
   }
 
   main {
     width: 100%;
+  }
+
+  /* 对齐上游 page-header__inner：标题与页头说明收在内容宽内 */
+  .sakura-page-header .sakura-header-container {
+    width: 100%;
+    max-width: var(--sakura-content-max-width, 960px);
+    margin-inline: auto;
+    padding-inline: var(--sakura-content-padding-x, 16px);
+    box-sizing: border-box;
+  }
+
+  .sakura-taxonomy-count {
+    width: 100%;
+    max-width: var(--sakura-content-max-width, 960px);
+    margin: 0 auto 8px;
+    padding-inline: var(--sakura-content-padding-x, 16px);
+    box-sizing: border-box;
+    color: var(--sakura-color-text-muted);
+    text-align: center;
+  }
+
+  /* 上游胶囊筛选标签：透明底、细边框、主色悬停/选中态，不显示 # 前缀 */
+  .sakura-tags-list .sakura-tag-button {
+    display: inline-block;
+    padding: 4px 12px;
+    border: 1px solid var(--sakura-color-border);
+    border-radius: 999px;
+    color: inherit !important;
+    background-color: transparent;
+    box-shadow: none;
+    font-size: 0.88rem;
+    line-height: 1.5;
+    cursor: pointer;
+    transition:
+      color 0.3s ease-in-out,
+      border-color 0.2s ease-in-out;
+
+    &:hover,
+    &.clicked {
+      color: var(--sakura-color-primary) !important;
+      border-color: var(--sakura-color-primary);
+    }
+
+    &::before {
+      content: none;
+    }
+  }
+
+  .sakura-tags-posts {
+    width: 100%;
+    max-width: var(--sakura-content-max-width, 960px);
+    margin: 8px auto 0;
+    padding-inline: var(--sakura-content-padding-x, 16px);
+    box-sizing: border-box;
+
+    .sakura-post-list {
+      width: 100%;
+      max-width: 100%;
+      margin-inline: 0;
+      padding-inline: 0;
+    }
+  }
+
+  /* 上游分类/标签/归档页的统计图去边框与底色，融入页面内容 */
+  .sakura-stat-chart {
+    border: none;
+    background: transparent;
+  }
+
+  /* 上游 section-divider：无底边、居中、图标用主色 */
+  .sakura-page-content .sakura-divider {
+    justify-content: center;
+    gap: 8px;
+    margin: 24px auto 16px;
+    padding: 0;
+    border-bottom: none;
+    color: var(--sakura-color-text-muted);
+    font-size: 0.95rem;
+
+    .sakura-divider-icon {
+      color: var(--sakura-color-primary);
+    }
+  }
+}
+
+html.dark .sakura-tags-page {
+  .sakura-stat-chart {
+    border-color: transparent;
+    background: transparent;
   }
 }
 </style>

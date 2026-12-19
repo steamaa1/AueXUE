@@ -35,7 +35,7 @@ onMounted(async () => {
 </script>
 
 <template>
-  <SakuraPage class="sakura-archivers-page">
+  <SakuraPage class="sakura-archivers-page sakura-archives-page">
     <RouterView v-slot="{ Component }">
       <component :is="Component">
         <template #main-content>
@@ -57,7 +57,8 @@ onMounted(async () => {
 </template>
 
 <style lang="scss">
-.sakura-archivers-page {
+.sakura-archivers-page,
+.sakura-archives-page {
   .sakura-one-columns,
   .sakura-triple-columns {
     width: 100%;
@@ -66,6 +67,7 @@ onMounted(async () => {
   .sakura-page-content {
     width: 100%;
     max-width: none;
+    padding: 0 0 48px;
   }
 
   main {
@@ -75,6 +77,42 @@ onMounted(async () => {
   .sakura-archives-chart-section {
     width: 100%;
     overflow: visible;
+  }
+
+  /* 对齐上游 page-header__inner：标题与页头说明收在内容宽内 */
+  .sakura-page-header .sakura-header-container {
+    width: 100%;
+    max-width: var(--sakura-content-max-width, 960px);
+    margin-inline: auto;
+    padding-inline: var(--sakura-content-padding-x, 16px);
+    box-sizing: border-box;
+  }
+
+  /* 上游归档/分类/标签页的统计图去边框与底色，融入页面内容 */
+  .sakura-stat-chart {
+    border: none;
+    background: transparent;
+  }
+
+  .post-collapse {
+    width: 100%;
+    max-width: var(--sakura-content-max-width, 960px);
+    margin-inline: auto;
+    padding-inline: var(--sakura-content-padding-x, 16px);
+    box-sizing: border-box;
+
+    .archive-year {
+      color: var(--sakura-color-primary);
+      text-align: center;
+    }
+  }
+}
+
+html.dark .sakura-archivers-page,
+html.dark .sakura-archives-page {
+  .sakura-stat-chart {
+    border-color: transparent;
+    background: transparent;
   }
 }
 </style>

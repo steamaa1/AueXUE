@@ -169,113 +169,172 @@ onMounted(async () => {
 
 <style lang="scss" scoped>
 .bangumi-board {
+  --bangumi-stat-color: #f0a020;
+
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
   width: 100%;
+  max-width: 760px;
+  margin-inline: auto;
+  text-align: center;
 
   &__quote {
     margin: 0 0 1.25rem;
     text-align: center;
     font-size: 0.95rem;
-    color: var(--va-c-text-light);
+    color: var(--sakura-color-text-muted, #888);
   }
 
   &__empty {
-    margin: 2rem 0;
+    margin: 0;
+    padding: 48px 16px;
     text-align: center;
-    color: var(--va-c-text-light);
+    color: var(--sakura-color-text-muted, #888);
+    font-size: 0.92rem;
+    background: var(--sakura-post-card-bg, var(--sakura-color-background));
+    border: 1px dashed var(--sakura-color-border, var(--sakura-color-divider));
+    border-radius: var(--sakura-radius, 12px);
   }
 }
 
 .bangumi-tabs {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.5rem;
-  margin-bottom: 1.25rem;
+  justify-content: center;
+  gap: 10px;
+  margin-bottom: 24px;
 
   &__btn {
     display: inline-flex;
     align-items: center;
-    gap: 0.35rem;
-    padding: 0.4rem 0.9rem;
-    border: 1px solid var(--sakura-color-divider, rgba(0, 0, 0, 0.15));
+    gap: 6px;
+    padding: 8px 16px;
+    border: none;
     border-radius: 999px;
     background: transparent;
-    color: inherit;
-    font-size: 0.875rem;
+    color: var(--sakura-color-text);
+    font-size: 0.9rem;
     cursor: pointer;
-    transition: all 0.2s ease;
+    user-select: none;
+    transition: background 0.2s ease, color 0.2s ease;
 
     &:hover {
-      border-color: var(--va-c-primary);
-      color: var(--va-c-primary);
+      background: color-mix(in srgb, var(--sakura-color-primary) 10%, transparent);
     }
 
     &.is-active {
-      background: var(--va-c-primary);
-      border-color: var(--va-c-primary);
+      background: var(--sakura-color-primary);
       color: #fff;
+
+      &:hover {
+        background: var(--sakura-color-action, color-mix(in srgb, var(--sakura-color-primary) 88%, #000));
+      }
+
+      .bangumi-tabs__count {
+        background: color-mix(in srgb, #fff 22%, transparent);
+        color: #fff;
+      }
     }
   }
 
   &__count {
-    font-size: 0.75rem;
-    opacity: 0.75;
+    min-width: 1.4em;
+    padding: 0 6px;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--sakura-color-text-muted, #888) 14%, transparent);
+    color: var(--sakura-color-text-muted, #888);
+    font-size: 0.78rem;
+    line-height: 1.6;
+    text-align: center;
   }
 }
 
 .bangumi-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
-  gap: 1rem;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px 18px;
   margin: 0;
   padding: 0;
   list-style: none;
+  width: 100%;
+  box-sizing: border-box;
 }
 
 .bangumi-card {
   display: flex;
-  gap: 0.75rem;
-  padding: 0.75rem;
-  border-radius: 12px;
-  background: var(--sakura-post-card-bg, var(--va-c-bg-soft));
-  border: 1px solid var(--sakura-color-divider, rgba(0, 0, 0, 0.1));
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  flex-direction: row;
+  align-items: flex-start;
+  gap: 12px;
+  min-width: 0;
+  width: 100%;
+  height: 100%;
+  padding: 14px;
+  box-sizing: border-box;
+  border: 1px solid var(--sakura-color-divider, rgb(0 0 0 / 12%));
+  border-radius: var(--sakura-radius, 12px);
+  background: var(--sakura-color-background);
+  text-align: left;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
 
   &:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.08);
+    border-color: color-mix(in srgb, var(--bangumi-stat-color) 40%, var(--sakura-color-divider));
+    box-shadow: 0 4px 16px color-mix(in srgb, var(--bangumi-stat-color) 8%, transparent);
+  }
+
+  &:only-child {
+    grid-column: 1 / -1;
+    width: calc((100% - 18px) / 2);
+    max-width: 100%;
+    justify-self: center;
   }
 
   &__cover {
-    flex: none;
-    width: 72px;
+    display: block;
+    flex-shrink: 0;
+    width: 96px;
+    height: 128px;
+    overflow: hidden;
+    border-radius: 6px;
+    background: color-mix(in srgb, var(--sakura-color-primary) 8%, var(--sakura-post-card-bg, var(--sakura-color-background)));
+    color: inherit;
+    text-decoration: none;
 
     img {
-      width: 72px;
-      height: 96px;
+      width: 96px;
+      height: 128px;
+      max-width: none;
       object-fit: cover;
-      border-radius: 8px;
+      object-position: center;
       display: block;
     }
   }
 
   &__body {
-    min-width: 0;
     display: flex;
+    flex: 1 1 auto;
     flex-direction: column;
-    gap: 0.3rem;
+    gap: 8px;
+    min-width: 0;
+    padding-top: 0;
   }
 
   &__title {
     margin: 0;
-    font-size: 0.9rem;
-    line-height: 1.4;
+    font-size: 1rem;
+    font-weight: 700;
+    line-height: 1.35;
 
     a {
-      color: inherit;
+      display: -webkit-box;
+      overflow: hidden;
+      color: var(--sakura-color-text-deep);
       text-decoration: none;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 1;
 
       &:hover {
-        color: var(--va-c-primary);
+        color: var(--bangumi-stat-color);
       }
     }
   }
@@ -283,45 +342,116 @@ onMounted(async () => {
   &__stats {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.5rem;
-    font-size: 0.75rem;
+    align-items: center;
+    gap: 0 10px;
   }
 
   &__stat {
-    display: inline-flex;
-    gap: 0.2rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1px;
+    min-width: 52px;
+
+    & + & {
+      padding-left: 10px;
+      border-left: 1px solid color-mix(in srgb, var(--bangumi-stat-color) 55%, transparent);
+    }
   }
 
   &__label {
-    opacity: 0.6;
+    font-size: 0.7rem;
+    line-height: 1.2;
+    color: var(--bangumi-stat-color);
+    opacity: 1;
   }
 
   &__value {
+    font-size: 0.78rem;
     font-weight: 600;
-    font-variant-numeric: tabular-nums;
+    line-height: 1.2;
+    color: var(--bangumi-stat-color);
+    white-space: nowrap;
   }
 
   &__episodes {
     margin: 0;
-    font-size: 0.75rem;
-    color: var(--va-c-text-light);
+    flex-shrink: 0;
+    font-size: 0.78rem;
+    font-weight: 500;
+    line-height: 1.4;
+    color: var(--bangumi-stat-color);
+    white-space: nowrap;
   }
 
   &__summary {
-    margin: 0;
-    font-size: 0.75rem;
-    line-height: 1.5;
-    color: var(--va-c-text-light);
     display: -webkit-box;
-    -webkit-line-clamp: 2;
-    -webkit-box-orient: vertical;
+    margin: 0;
     overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    font-size: 0.78rem;
+    line-height: 1.55;
+    color: var(--sakura-color-text-muted, #888);
   }
 }
 
-@media (max-width: 640px) {
-  .bangumi-grid {
-    grid-template-columns: 1fr;
+@media (max-width: 768px) {
+  .bangumi-board {
+    max-width: none;
   }
+
+  .bangumi-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+
+  .bangumi-card {
+    gap: 10px;
+    padding: 12px;
+  }
+
+  .bangumi-card:only-child {
+    width: 100%;
+  }
+
+  .bangumi-card__cover,
+  .bangumi-card__cover img {
+    width: 84px;
+    height: 112px;
+  }
+
+  .bangumi-card__title {
+    font-size: 0.94rem;
+  }
+
+  .bangumi-card__stats {
+    gap: 0 8px;
+  }
+
+  .bangumi-card__stat {
+    min-width: 46px;
+  }
+
+  .bangumi-card__stat + .bangumi-card__stat {
+    padding-left: 8px;
+  }
+
+  .bangumi-card__label {
+    font-size: 0.66rem;
+  }
+
+  .bangumi-card__value {
+    font-size: 0.74rem;
+  }
+
+  .bangumi-card__summary {
+    font-size: 0.74rem;
+  }
+}
+
+html.dark .bangumi-card {
+  border-color: color-mix(in srgb, var(--sakura-color-divider) 88%, rgb(255 255 255 / 10%));
+  background: color-mix(in srgb, var(--sakura-color-background) 96%, #fff);
 }
 </style>

@@ -1,1 +1,86 @@
-// you can custom css vars here
+// AIOVTUE Sakura shared design tokens.
+// Keep these values as CSS custom properties so runtime theme settings can override
+// the existing Valaxy tokens without changing component contracts.
+:root {
+  --va-c-primary: #DF9193;
+  --va-c-primary-rgb: 223, 145, 147;
+  --va-c-primary-light: #E5A1A3;
+  --va-c-primary-lighter: #EAB1B3;
+  --va-c-primary-dark: #D57D80;
+  --va-c-brand: var(--va-c-primary);
+  --va-c-link: var(--va-c-primary-dark);
+
+  --va-c-bg-light: #FFFFFF;
+  --va-c-bg-dark: #FAFAFA;
+  --sakura-color-primary: var(--va-c-primary);
+  --sakura-color-action: var(--va-c-primary-dark);
+  --sakura-timeline-color: var(--sakura-color-primary);
+  --sakura-color-background: #FFFFFF;
+  --sakura-color-text: #4C4948;
+  --sakura-color-text-muted: #888888;
+  --sakura-color-text-deep: #333333;
+  --sakura-color-text-light: #77706D;
+  --sakura-color-border: rgba(0, 0, 0, 0.08);
+  --sakura-color-divider: rgba(0, 0, 0, 0.12);
+  --sakura-post-card-bg: #FAFAFA;
+  --sakura-post-card-rd: 12px;
+  --sakura-post-card-height: 250px;
+  --sakura-post-card-img-width: 50%;
+
+  --sakura-navbar-height: 65px;
+  --sakura-navbar-height-expanded: 65px;
+  --sakura-navbar-layout-offset: var(--sakura-navbar-height);
+  --sakura-navbar-bg: rgba(255, 255, 255, 0.92);
+  --sakura-navbar-title-color: #4C4948;
+  --sakura-navbar-item-color: #4C4948;
+  --sakura-page-header-cover-height: 320px;
+  --sakura-page-header-content-gap: 28px;
+
+  --sakura-color-glitch-before: oklch(66% 0.2 32.5);
+  --sakura-color-glitch-after: oklch(66% 0.2 252);
+  --sakura-color-glitch-red: oklch(66% 0.2 32.5);
+  --sakura-color-glitch-blue: oklch(66% 0.2 252);
+  --sakura-color-overlay-background: oklch(16.83% 0.0061 248.19 / 0.75);
+  --sakura-hero-placeholder: #FAFAFA;
+  --sakura-hero-placeholder-from: #F5F5F5;
+  --sakura-hero-placeholder-to: #FFFFFF;
+
+  --sakura-radius: 12px;
+  --sakura-content-max-width: 960px;
+  --sakura-content-padding-x: 16px;
+  --sakura-footer-height: 140px;
+  --page-btn-bg-color: rgba(255, 255, 255, 0.5);
+  --page-btn-hover-bg-color: var(--va-c-primary-lighter);
+  --page-btn-active-bg-color: var(--va-c-primary-light);
+  --va-transition-duration: 0.3s;
+  --va-sidebar-width: 300px;
+  --va-z-overlay: 999;
+  --sakura-sidebar-width: var(--va-sidebar-width);
+  --sakura-sidebar-bg: var(--sakura-color-background);
+  --sakura-c-sidebar-bg-img: none;
+
+  --va-font-serif: "LXGW WenKai Screen", "Noto Serif SC", STZhongsong, STKaiti, KaiTi, serif;
+  --va-font-sans: "LXGW WenKai Screen", Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --va-font-mono: Menlo, Monaco, Consolas, "Courier New", monospace;
+}
+
+html.dark {
+  --va-c-bg-light: #202127;
+  --va-c-bg-dark: #1A1A1A;
+  --va-c-link: #E5A7A9;
+  --sakura-color-background: #1A1A1A;
+  --sakura-color-text: #E8E8E8;
+  --sakura-color-text-muted: #A8A8A8;
+  --sakura-color-text-deep: #F8F8F8;
+  --sakura-color-text-light: #B8B0AE;
+  --sakura-post-card-bg: #252525;
+  --sakura-color-border: rgba(255, 255, 255, 0.12);
+  --sakura-color-divider: rgba(255, 255, 255, 0.2);
+  --sakura-navbar-bg: rgba(26, 26, 26, 0.92);
+  --sakura-navbar-title-color: #F0F0F0;
+  --sakura-navbar-item-color: #E8E8E8;
+  --page-btn-bg-color: var(--va-c-bg-light);
+  --sakura-hero-placeholder: #E8E8E8;
+  --sakura-hero-placeholder-from: #ECECEC;
+  --sakura-hero-placeholder-to: #E0E0E0;
+}

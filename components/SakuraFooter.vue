@@ -262,14 +262,72 @@ const visitorItems = computed(() => {
 </template>
 
 <style lang="scss" scoped>
-/* 页脚友链导航：紧凑横向排列，换行自适应 */
-/* 社交图标行 */
+.sakura-footer {
+  min-height: var(--sakura-footer-height);
+  padding: 16px 16px 20px;
+  text-align: center;
+  font-size: 0.875rem;
+  line-height: 1.35;
+  color: var(--sakura-color-text-muted);
+  background: var(--sakura-color-background);
+  border-top: 1px dashed color-mix(in srgb, var(--sakura-color-primary) 45%, transparent);
+  transition: background-color var(--va-transition-duration) ease, color var(--va-transition-duration) ease, border-color var(--va-transition-duration) ease;
+}
+
+.sakura-footer-recent {
+  margin-inline: auto;
+  width: min(100%, 720px);
+}
+
+.icp {
+  padding-block: 2px !important;
+}
+
+.sakura-footer-links {
+  margin-top: 2px;
+  padding-top: 2px;
+
+  &__list {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 2px 8px;
+    max-width: 440px;
+    margin: 0 auto;
+    padding: 0;
+    list-style: none;
+  }
+
+  li {
+    flex: 0 0 100px;
+    width: 100px;
+    text-align: center;
+  }
+
+  a {
+    display: block;
+    width: 100%;
+    overflow: hidden;
+    color: var(--sakura-color-text-muted);
+    font-size: 0.72rem;
+    line-height: 1.3;
+    text-decoration: none;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    transition: color 0.2s ease;
+
+    &:hover {
+      color: var(--sakura-color-primary);
+    }
+  }
+}
+
 .sakura-footer-social {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: 0.5rem;
-  margin-top: 0.6rem;
+  gap: 0.4rem;
+  margin-top: 0.55rem;
 
   &__btn {
     display: inline-flex;
@@ -278,79 +336,58 @@ const visitorItems = computed(() => {
     width: 2rem;
     height: 2rem;
     border-radius: 50%;
-    background: var(--va-c-bg-soft);
-    color: var(--va-c-text-light);
+    background: color-mix(in srgb, var(--sakura-color-primary) 8%, var(--sakura-color-background));
+    color: var(--sakura-color-text-muted);
     text-decoration: none;
-    transition: transform 0.2s ease, color 0.2s ease, background 0.2s ease;
+    transition: transform 0.2s ease, color 0.2s ease, background-color 0.2s ease;
 
-    &:hover {
+    &:hover,
+    &:focus-visible {
       transform: translateY(-2px);
       color: #fff;
-      background: var(--va-c-primary);
+      background: var(--sakura-color-primary);
     }
   }
 }
 
-.sakura-footer-links {
-  margin-top: 0.5rem;
-
-  &__list {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 0.25rem 0.9rem;
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-
-  a {
-    font-size: 0.75rem;
-    color: var(--va-c-text-light);
-    text-decoration: none;
-    transition: color 0.2s ease;
-
-    &:hover {
-      color: var(--va-c-primary);
-    }
-  }
-}
-
-.sakura-footer-runtime {
+.sakura-footer-runtime,
+.sakura-footer-visitors {
   margin: 0;
-  padding: 4px 0 8px;
+  padding: 2px 0;
+  color: var(--sakura-color-text-muted);
   font-size: 0.875rem;
-  line-height: 1.6;
-  color: var(--va-c-text-light);
+  line-height: 1.35;
 }
 
-.sakura-footer-runtime__num {
+.sakura-footer-runtime__num,
+.sakura-footer-visitors__num {
+  color: var(--sakura-color-primary);
   font-variant-numeric: tabular-nums;
   font-weight: 600;
-  color: var(--sakura-color-primary, #fe9500);
 }
 
 .sakura-footer-visitors {
-  margin: 0;
-  padding: 4px 0 8px;
-  font-size: 0.875rem;
-  line-height: 1.6;
-  color: var(--va-c-text-light);
   font-variant-numeric: tabular-nums;
-}
-
-.sakura-footer-visitors__label {
-  margin-right: 4px;
-}
-
-.sakura-footer-visitors__num {
-  font-variant-numeric: tabular-nums;
-  font-weight: 600;
-  color: var(--sakura-color-primary, #fe9500);
 }
 
 .sakura-footer-visitors__sep {
-  margin: 0 8px;
-  opacity: 0.6;
+  margin-inline: 6px;
+  color: color-mix(in srgb, var(--sakura-color-text-muted) 65%, transparent);
+}
+
+@media (max-width: 480px) {
+  .sakura-footer-links__list {
+    max-width: 260px;
+    gap: 2px 6px;
+  }
+
+  .sakura-footer-links li {
+    flex-basis: calc(50% - 3px);
+    width: calc(50% - 3px);
+  }
+
+  .sakura-footer-links li:nth-child(n + 5) {
+    display: none;
+  }
 }
 </style>

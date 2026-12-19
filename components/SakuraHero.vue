@@ -69,13 +69,49 @@ watch(() => appStore.wallpaperIsPlaying, (isPlaying) => {
 .sakura-hero {
   position: relative;
   display: flex;
-  justify-content: center;
   align-items: center;
+  justify-content: center;
   width: 100%;
-  height: 100dvh;
+  height: 100svh;
+  min-height: 520px;
+  overflow: hidden;
+  color: #fff;
+  text-align: center;
+  background: var(--sakura-hero-placeholder);
+  isolation: isolate;
+
+  & > .absolute.inset-0 {
+    z-index: 0;
+  }
+
+  .info-overlay {
+    position: relative;
+    z-index: 4;
+    padding: 40px 20px;
+  }
 
   .sakura-glitch-text {
-    font-family: Ubuntu, sans-serif;
+    font-family: var(--va-font-serif);
+  }
+}
+
+html.is-home,
+html.is-home body {
+  background: var(--sakura-hero-placeholder);
+}
+
+html.dark.is-home,
+html.dark.is-home body {
+  background: var(--sakura-color-background);
+}
+
+@media (max-width: 767px) {
+  .sakura-hero {
+    min-height: 480px;
+  }
+
+  .sakura-hero .info-overlay {
+    padding-inline: 12px;
   }
 }
 </style>

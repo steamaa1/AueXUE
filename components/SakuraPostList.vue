@@ -46,7 +46,8 @@ function resolvePosition(index: number): 'left' | 'right' {
 
 <template>
   <div id="home-post-list" class="sakura-post-list">
-    <SakuraDivider :icon :text />
+    <!-- 上游首页/列表页没有空分隔线：仅在后台显式配置了图标或文字时才渲染标题分隔 -->
+    <SakuraDivider v-if="icon || text" :icon :text />
     <div class="post-list-container">
       <SakuraPostCard
         v-for="(post, index) in posts"

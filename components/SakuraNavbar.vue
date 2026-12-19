@@ -133,12 +133,32 @@ const headerClass = computed(() => [
 
 <style lang="scss">
 .sakura-navbar {
+  --navbar-collapse-duration-show: 0.34s;
+  --navbar-collapse-duration-hide: 0.26s;
+  --navbar-collapse-ease-show: cubic-bezier(0.16, 1, 0.3, 1);
+  --navbar-collapse-ease-hide: cubic-bezier(0.55, 0, 1, 0.45);
+
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 100;
+  width: 100%;
+  pointer-events: none;
+
   .navbar-content {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
     height: var(--sakura-navbar-height);
-    transition: all var(--va-transition-duration) ease-in;
+    min-height: var(--sakura-navbar-height);
+    overflow: visible;
+    position: relative;
+    z-index: 1;
+    pointer-events: auto;
+    transition: background 0.22s ease-in, box-shadow 0.22s ease-in, backdrop-filter 0.22s ease-in;
 
     &.active-header {
       background: var(--sakura-navbar-bg);
+      backdrop-filter: blur(12px);
 
       &.has-scrolled {
         box-shadow: 0 1px 40px -8px oklch(0% 0 0 / 50%);
@@ -147,7 +167,9 @@ const headerClass = computed(() => [
   }
 
   &-tools {
-    gap: 14px;
+    gap: 8px;
+    justify-self: end;
+    transform: none;
 
     & > *:not(:last-child) {
       margin-right: 0;
@@ -155,8 +177,8 @@ const headerClass = computed(() => [
   }
 
   .sakura-nav-link-icon {
-    height: 1em;
     width: 1em;
+    height: 1em;
     margin-right: 0.2rem;
   }
 
@@ -168,18 +190,90 @@ const headerClass = computed(() => [
       align-items: center;
       justify-content: center;
       flex-shrink: 0;
+      width: 2rem;
+      height: 2rem;
       color: inherit;
+      border-radius: 999px;
+      transition: color 0.2s ease, background-color 0.2s ease;
+
+      &:hover {
+        color: var(--sakura-color-primary);
+        background: color-mix(in srgb, var(--sakura-color-primary) 12%, transparent);
+      }
     }
 
     &--hidden {
       pointer-events: none;
     }
   }
+
+  .sakura-navbar-brand {
+    display: flex;
+    align-items: center;
+    color: var(--sakura-navbar-title-color);
+    white-space: nowrap;
+  }
+
+  .sakura-navbar-brand .navbar-title {
+    font-size: clamp(1.125rem, 2vw, 1.5rem);
+    font-weight: 700;
+    line-height: 1.2;
+  }
+
+  .sakura-navbar-brand .logo-link {
+    color: inherit;
+    text-decoration: none;
+    transition: color 0.2s ease;
+  }
+
+  .sakura-navbar-brand .logo-link:hover {
+    color: var(--sakura-color-primary);
+  }
+
+  .sakura-navbar-link {
+    min-width: 0;
+  }
+
+  .sakura-navbar-link-item {
+    position: relative;
+    margin-inline: 0.6rem;
+    font-size: 0.9375rem;
+  }
+
+  .sakura-navbar-link-item > .sakura-nav-link {
+    position: relative;
+    color: var(--sakura-navbar-item-color);
+  }
+
+  .sakura-navbar-link-item > .sakura-nav-link::after {
+    position: absolute;
+    right: 0;
+    bottom: -0.35rem;
+    left: 0;
+    width: 0;
+    height: 2px;
+    background: var(--sakura-color-primary);
+    content: '';
+    transition: width 0.3s ease;
+  }
+
+  .sakura-navbar-link-item > .sakura-nav-link:hover::after,
+  .sakura-navbar-link-item > .sakura-nav-link.router-link-active::after {
+    width: 100%;
+  }
 }
 
-.has-home-layout .sakura-navbar {
-  &.active-header {
-    box-shadow: 0 1px 40px -8px oklch(0% 0 0 / 50%);
+.has-home-layout .sakura-navbar .navbar-content.active-header {
+  box-shadow: 0 1px 40px -8px oklch(0% 0 0 / 50%);
+}
+
+@media (max-width: 767px) {
+  .sakura-navbar .navbar-content {
+    padding-inline: max(12px, env(safe-area-inset-left, 0px)) max(12px, env(safe-area-inset-right, 0px));
+  }
+
+  .sakura-navbar .sakura-navbar-link-item {
+    margin-inline: 0.35rem;
   }
 }
 </style>

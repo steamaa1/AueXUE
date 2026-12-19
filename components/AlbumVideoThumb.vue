@@ -102,6 +102,6 @@ watch(() => props.src, () => {
 }
 
 .album-video-thumb__video {
-  background: #1a1a1a;
+  background: var(--sakura-post-card-bg, #1a1a1a);
 }
 </style>

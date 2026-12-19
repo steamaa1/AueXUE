@@ -77,7 +77,8 @@ const files = computed(() => htmlFiles.value)
 .sakura-files-page {
   --files-page-outer: max(40px, 3vw, env(safe-area-inset-left, 0px));
   --files-page-inner: 24px;
-  --files-page-header-gap: 28px;
+  --files-page-header-gap: var(--sakura-page-header-content-gap, 28px);
+  --files-page-max-width: 960px;
 
   width: 100%;
   display: flex;
@@ -134,27 +135,30 @@ const files = computed(() => htmlFiles.value)
 
   .sakura-files-main {
     width: 100%;
+    max-width: calc(var(--files-page-max-width) + var(--files-page-outer) * 2);
+    margin-inline: auto;
     padding-inline: var(--files-page-outer);
     box-sizing: border-box;
   }
 
   .sakura-page-content {
     width: 100%;
-    max-width: none;
+    max-width: var(--files-page-max-width);
     margin-inline: auto;
     box-sizing: border-box;
     padding-inline: var(--files-page-inner) !important;
     padding-top: var(--files-page-header-gap);
     padding-bottom: 32px;
-    background: transparent;
-    border-radius: 0;
+    background: var(--sakura-color-background);
+    border-radius: var(--sakura-radius);
     overflow: visible;
   }
 
   @media (max-width: 768px) {
     --files-page-outer: 0px;
     --files-page-inner: 8px;
-    --files-page-header-gap: 20px;
+    --files-page-header-gap: var(--sakura-page-header-content-gap, 28px);
+    --files-page-max-width: none;
 
     .sakura-page-content {
       padding-inline: max(8px, env(safe-area-inset-left, 0px)) max(8px, env(safe-area-inset-right, 0px)) !important;

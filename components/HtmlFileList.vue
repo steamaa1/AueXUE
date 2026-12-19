@@ -419,7 +419,7 @@ onBeforeUnmount(() => {
     margin: 0;
     padding: 3rem 1rem;
     text-align: center;
-    color: var(--sakura-color-text-light, #888);
+    color: var(--sakura-color-text-muted, #888);
   }
 
   &__field {
@@ -427,8 +427,9 @@ onBeforeUnmount(() => {
     width: 100%;
     min-height: clamp(360px, 58vh, 640px);
     overflow: hidden;
-    border-radius: calc(var(--sakura-radius, 12px) - 2px);
-    background: var(--sakura-color-background);
+    border-radius: var(--sakura-radius, 12px);
+    border: 1px solid var(--sakura-color-divider, rgb(0 0 0 / 12%));
+    background: var(--sakura-post-card-bg, var(--sakura-color-background));
   }
 
   &__aurora {
@@ -724,8 +725,8 @@ onBeforeUnmount(() => {
 
 html:not(.dark) .html-file-fireflies {
   &__field {
-    background: #fff;
-    border: 1px solid rgb(0 0 0 / 4%);
+    background: var(--sakura-post-card-bg, #fff);
+    border: 1px solid var(--sakura-color-divider, rgb(0 0 0 / 12%));
     box-shadow:
       inset 0 0 90px rgb(255 210 230 / 6%),
       0 0 48px rgb(210 190 255 / 5%);
@@ -788,8 +789,8 @@ html.dark .html-file-fireflies {
   }
 
   &__field {
-    background: #111113;
-    border: 1px solid rgb(255 255 255 / 4%);
+    background: color-mix(in srgb, var(--sakura-color-background) 94%, #fff);
+    border: 1px solid var(--sakura-color-divider, rgb(255 255 255 / 20%));
     box-shadow:
       inset 0 0 100px rgb(140 100 200 / 4%),
       0 0 56px rgb(80 120 220 / 3%);

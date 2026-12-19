@@ -92,35 +92,42 @@ const groupList = computed(() => {
 <style lang="scss" scoped>
 .nav-site-list {
   &__group + &__group {
-    margin-top: 36px;
+    margin-top: 40px;
   }
 
+  /* 借用上游友链分组标题样式：左对齐、主色标题、说明用弱化文字 */
   &__header {
-    margin-bottom: 18px;
-    text-align: center;
+    margin-bottom: 20px;
+    text-align: left;
   }
 
   &__title {
-    margin: 0;
-    font-size: 1.35rem;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin: 0 0 8px;
+    font-size: 1.15rem;
     font-weight: 700;
-    color: var(--sakura-color-text-deep, inherit);
+    color: var(--sakura-color-primary);
   }
 
   &__pin {
-    margin-right: 6px;
+    flex-shrink: 0;
+    font-size: 1em;
+    line-height: 1;
   }
 
   &__desc {
-    margin: 8px 0 0;
-    font-size: 0.92rem;
+    margin: 0;
+    font-size: 0.88rem;
+    line-height: 1.6;
     color: var(--sakura-color-text-muted, #888);
   }
 
   &__grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-    gap: 20px;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 18px 14px;
     margin: 0;
     padding: 0;
     list-style: none;
@@ -131,9 +138,9 @@ const groupList = computed(() => {
     flex-direction: column;
     height: 100%;
     overflow: hidden;
-    border-radius: 12px;
-    border: 1px solid rgba(0, 0, 0, 0.85);
-    background: var(--sakura-card-bg, var(--sakura-post-card-bg));
+    border-radius: var(--sakura-radius, 12px);
+    border: 1px solid var(--sakura-color-divider, rgb(0 0 0 / 12%));
+    background: var(--sakura-post-card-bg, var(--sakura-color-background));
     text-decoration: none;
     color: inherit;
     transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
@@ -141,7 +148,7 @@ const groupList = computed(() => {
     &:hover {
       transform: translateY(-3px);
       border-color: var(--site-color, var(--sakura-color-primary));
-      box-shadow: 0 10px 24px color-mix(in srgb, var(--site-color, var(--sakura-color-primary)) 18%, transparent);
+      box-shadow: 0 14px 28px color-mix(in srgb, var(--site-color, var(--sakura-color-primary)) 16%, transparent);
     }
   }
 
@@ -170,6 +177,9 @@ const groupList = computed(() => {
     font-size: 1rem;
     font-weight: 700;
     color: var(--sakura-color-text-deep, inherit);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 
   &__text {

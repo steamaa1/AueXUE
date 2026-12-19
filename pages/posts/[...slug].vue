@@ -138,11 +138,22 @@ watch(loading, async (isLoading) => {
 </template>
 
 <style lang="scss">
+/* 动态文章加载/错误态：沿用上游正文区弱化文字色与主色链接 */
 .dynamic-post-loading,
 .dynamic-post-error {
   text-align: center;
   padding: 4rem 1rem;
-  color: #858585;
+  color: var(--sakura-color-text-muted, #858585);
+
+  a {
+    color: var(--sakura-color-primary);
+    text-decoration: none;
+    transition: color 0.2s ease-out;
+
+    &:hover {
+      color: var(--sakura-color-action, var(--va-c-primary-dark));
+    }
+  }
 }
 </style>
 

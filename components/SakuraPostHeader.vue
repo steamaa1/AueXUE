@@ -165,19 +165,19 @@ onBeforeUnmount(() => stopWatching())
 // @use 'valaxy-theme-sakura/styles/animation/slide/slide.scss' as *;
 
 .sakura-post-header {
-  // @media (prefers-reduced-motion: no-preference) {
-  //   @include slide-down;
-  // }
-
-  .has-cover {
-    height: 400px;
-  }
+  /* 头图/标题/日期元信息的叠层布局统一在 SakuraPost.vue 中按上游实现 */
 
   .sakura-post-header-reading {
-    margin-top: 4px;
-    font-size: 0.875rem;
-    line-height: 1.6;
-    opacity: 0.85;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 0;
+    margin: 0.35rem 0 0;
+    padding: 0;
+    font-size: 12px;
+    line-height: 1.4;
+    color: var(--sakura-color-text-muted);
   }
 
   /* 分类与标签同行展示：整行不换行，过长时自动折行 */
@@ -186,10 +186,12 @@ onBeforeUnmount(() => stopWatching())
     flex-wrap: wrap;
     gap: 0 0.25rem;
     align-items: center;
-    margin-top: 4px;
-    font-size: 0.875rem;
-    line-height: 1.6;
-    opacity: 0.85;
+    justify-content: center;
+    margin: 0.35rem 0 0;
+    padding: 0;
+    font-size: 12px;
+    line-height: 1.4;
+    color: var(--sakura-color-text);
   }
 
   .sakura-post-header-taxonomy__item {
@@ -203,6 +205,7 @@ onBeforeUnmount(() => stopWatching())
   .sakura-post-header-taxonomy__slash {
     margin-inline: 0.25rem;
     opacity: 0.7;
+    color: inherit;
   }
 
   .sakura-post-header-taxonomy a {
@@ -211,8 +214,24 @@ onBeforeUnmount(() => stopWatching())
     transition: color 0.2s ease-out;
 
     &:hover {
-      color: var(--sakura-color-action, var(--va-c-primary));
-      text-decoration: underline;
+      color: var(--sakura-color-primary);
+    }
+  }
+}
+
+/* 有封面时：标题/元信息叠在头图上，统一改为白色系并加文字阴影 */
+.sakura-post-header.sakura-page-header.has-cover {
+  .sakura-post-header-reading {
+    color: rgba(255, 255, 255, 0.88);
+    text-shadow: 0 1px 8px rgba(0, 0, 0, 0.65);
+  }
+
+  .sakura-post-header-taxonomy {
+    color: rgba(255, 255, 255, 0.92);
+    text-shadow: 0 1px 8px rgba(0, 0, 0, 0.75);
+
+    a:hover {
+      color: #fff;
     }
   }
 }

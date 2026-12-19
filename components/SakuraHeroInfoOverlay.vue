@@ -145,8 +145,9 @@ onMounted(() => {
 @use 'valaxy/client/styles/mixins/index.scss' as *;
 
 .sakura-hero-info-overlay {
-  font-family: Arial, Helvetica, sans-serif;
-  font-weight: bold;
+  font-family: var(--va-font-serif);
+  font-weight: 700;
+  perspective: 1000px;
   display: flex;
   flex-direction: column;
   align-items: center;

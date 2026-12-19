@@ -119,8 +119,8 @@ const isReverse = computed(() => props.reverse === true)
 <style lang="scss" scoped>
 .weekly-card {
   position: relative;
-  border-radius: 16px;
-  background: var(--sakura-post-card-bg, var(--va-c-bg-soft));
+  border-radius: var(--sakura-radius, 12px);
+  background: var(--sakura-post-card-bg, var(--sakura-color-background));
   border: 1px solid var(--sakura-color-divider, rgba(0, 0, 0, 0.1));
   overflow: hidden;
   transition: transform 0.25s ease, box-shadow 0.25s ease;
@@ -130,7 +130,7 @@ const isReverse = computed(() => props.reverse === true)
     box-shadow: 0 12px 28px rgba(0, 0, 0, 0.1);
 
     .weekly-card__title {
-      color: var(--va-c-primary);
+      color: var(--sakura-color-primary);
     }
   }
 
@@ -159,7 +159,7 @@ const isReverse = computed(() => props.reverse === true)
     min-height: 130px;
     border-radius: 12px;
     overflow: hidden;
-    background: var(--va-c-bg-soft);
+    background: var(--sakura-post-card-bg, var(--sakura-color-background));
   }
 
   &__cover-img {
@@ -191,6 +191,8 @@ const isReverse = computed(() => props.reverse === true)
     align-items: baseline;
     justify-content: space-between;
     gap: 0.5rem;
+    padding-bottom: 0.35rem;
+    border-bottom: 1px solid color-mix(in srgb, var(--sakura-color-primary) 24%, var(--sakura-color-divider, rgb(0 0 0 / 12%)));
   }
 
   &__issue {
@@ -208,7 +210,7 @@ const isReverse = computed(() => props.reverse === true)
   &__issue-num {
     font-size: 0.8125rem;
     font-weight: 700;
-    color: var(--va-c-primary);
+    color: var(--sakura-color-primary);
     font-variant-numeric: tabular-nums;
   }
 
@@ -230,7 +232,7 @@ const isReverse = computed(() => props.reverse === true)
     margin: 0;
     font-size: 0.8125rem;
     line-height: 1.6;
-    color: var(--va-c-text-light);
+    color: var(--sakura-color-text-muted, #888);
     display: -webkit-box;
     -webkit-line-clamp: 3;
     -webkit-box-orient: vertical;
@@ -257,7 +259,7 @@ const isReverse = computed(() => props.reverse === true)
     border-radius: 999px;
     border: 1px solid var(--sakura-color-divider, rgba(0, 0, 0, 0.15));
     font-size: 0.6875rem;
-    color: var(--va-c-text-light);
+    color: var(--sakura-color-text-muted, #888);
   }
 
   &__read-more {
@@ -265,7 +267,7 @@ const isReverse = computed(() => props.reverse === true)
     align-items: center;
     gap: 0.15rem;
     font-size: 0.75rem;
-    color: var(--va-c-primary);
+    color: var(--sakura-color-primary);
   }
 
   /* 侧边弧线装饰 */
@@ -274,7 +276,7 @@ const isReverse = computed(() => props.reverse === true)
     top: 10%;
     height: 80%;
     width: 10px;
-    color: var(--va-c-primary);
+    color: var(--sakura-color-primary);
     opacity: 0.45;
     pointer-events: none;
 

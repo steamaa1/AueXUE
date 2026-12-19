@@ -88,7 +88,8 @@ const randomDrawVideos = computed<NavDrawVideo[]>(() => {
 .sakura-navigation-page {
   --navigation-page-outer: max(40px, 3vw, env(safe-area-inset-left, 0px));
   --navigation-page-inner: 24px;
-  --navigation-page-header-gap: 28px;
+  --navigation-page-header-gap: var(--sakura-page-header-content-gap, 28px);
+  --navigation-page-max-width: 1080px;
 
   width: 100%;
   display: flex;
@@ -140,13 +141,16 @@ const randomDrawVideos = computed<NavDrawVideo[]>(() => {
 
   .sakura-navigation-main {
     width: 100%;
+    max-width: calc(var(--navigation-page-max-width) + var(--navigation-page-outer) * 2);
+    margin-inline: auto;
     padding-inline: var(--navigation-page-outer);
     box-sizing: border-box;
   }
 
   .sakura-page-content {
     width: 100%;
-    max-width: none;
+    max-width: var(--navigation-page-max-width);
+    margin-inline: auto;
     box-sizing: border-box;
     padding-inline: var(--navigation-page-inner) !important;
     padding-top: var(--navigation-page-header-gap);
@@ -158,7 +162,8 @@ const randomDrawVideos = computed<NavDrawVideo[]>(() => {
   @media (max-width: 768px) {
     --navigation-page-outer: 0px;
     --navigation-page-inner: 8px;
-    --navigation-page-header-gap: 20px;
+    --navigation-page-header-gap: var(--sakura-page-header-content-gap, 28px);
+    --navigation-page-max-width: none;
 
     .sakura-page-content {
       padding-inline: max(8px, env(safe-area-inset-left, 0px)) max(8px, env(safe-area-inset-right, 0px)) !important;

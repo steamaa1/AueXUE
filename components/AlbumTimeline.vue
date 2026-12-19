@@ -236,10 +236,19 @@ function onEditClick(event: Event, slug: string) {
     &:hover {
       transform: translateY(-3px);
       box-shadow: 0 14px 32px rgb(0 0 0 / 36%);
+
+      .album-grid__cover {
+        transform: scale(1.04);
+      }
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--sakura-color-primary, #df9193);
+      outline-offset: 2px;
     }
 
     &--admin:focus-visible {
-      outline: 2px solid var(--sakura-color-primary, #fe9500);
+      outline: 2px solid var(--sakura-color-primary, #df9193);
       outline-offset: 2px;
     }
 
@@ -255,7 +264,7 @@ function onEditClick(event: Event, slug: string) {
 
       &:hover {
         transform: none;
-        border-color: var(--sakura-color-primary, #fe9500);
+        border-color: var(--sakura-color-primary, #df9193);
       }
     }
   }
@@ -302,6 +311,7 @@ function onEditClick(event: Event, slug: string) {
     height: 100%;
     object-fit: cover;
     display: block;
+    transition: transform 0.28s ease;
 
     &--placeholder {
       display: flex;

@@ -45,7 +45,7 @@ const coverSrc = computed(() => frontmatter.value.cover)
       </div>
     </header>
 
-    <div class="bangumi-page-main">
+    <div class="bangumi-page-main sakura-bangumi-main">
       <div class="content sakura-page-content">
         <RouterView v-slot="{ Component }">
           <component :is="Component">
@@ -62,17 +62,31 @@ const coverSrc = computed(() => frontmatter.value.cover)
 <style lang="scss" scoped>
 .sakura-bangumi-page {
   width: 100%;
+  min-height: calc(100vh - var(--sakura-navbar-layout-offset, var(--sakura-navbar-height)));
+  box-sizing: border-box;
   display: flex;
   flex-direction: column;
   align-items: stretch;
+  background: var(--sakura-color-background);
 }
 
-.bangumi-page-main {
+/* 对齐上游 bangumi 主区：1280 内容宽、28px 顶部留白、两侧 48px~12vw 留白 */
+.bangumi-page-main.sakura-bangumi-main {
   width: 100%;
-  max-width: 1200px;
-  margin-inline: auto;
-  padding-inline: max(40px, 3vw, env(safe-area-inset-left, 0px));
+  max-width: 1280px;
+  margin: 0 auto;
+  padding-top: var(--sakura-page-header-content-gap, 28px);
+  padding-inline: max(48px, 12vw);
   padding-bottom: 48px;
+  box-sizing: border-box;
+}
+
+@media (max-width: 768px) {
+  .bangumi-page-main.sakura-bangumi-main {
+    padding-top: var(--sakura-page-header-content-gap, 28px);
+    padding-bottom: 32px;
+    padding-inline: max(20px, 6vw);
+  }
 }
 
 .bangumi-page-header {

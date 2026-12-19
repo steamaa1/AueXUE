@@ -61,9 +61,9 @@ defineProps<{
 .weekly-featured {
   display: flex;
   gap: 0;
-  border-radius: 18px;
+  border-radius: var(--sakura-radius, 12px);
   overflow: hidden;
-  background: var(--sakura-post-card-bg, var(--va-c-bg-soft));
+  background: var(--sakura-post-card-bg, var(--sakura-color-background));
   border: 1px solid var(--sakura-color-divider, rgba(0, 0, 0, 0.1));
   margin-bottom: 1.5rem;
   transition: box-shadow 0.25s ease;
@@ -105,6 +105,8 @@ defineProps<{
     align-items: baseline;
     justify-content: space-between;
     gap: 0.5rem;
+    padding-bottom: 0.4rem;
+    border-bottom: 1px solid color-mix(in srgb, var(--sakura-color-primary) 24%, var(--sakura-color-divider, rgb(0 0 0 / 12%)));
   }
 
   &__issue {
@@ -122,7 +124,7 @@ defineProps<{
   &__issue-num {
     font-size: 1rem;
     font-weight: 800;
-    color: var(--va-c-primary);
+    color: var(--sakura-color-primary);
     font-variant-numeric: tabular-nums;
   }
 
@@ -142,7 +144,7 @@ defineProps<{
       text-decoration: none;
 
       &:hover {
-        color: var(--va-c-primary);
+        color: var(--sakura-color-primary);
       }
     }
   }
@@ -151,7 +153,7 @@ defineProps<{
     margin: 0;
     font-size: 0.875rem;
     line-height: 1.65;
-    color: var(--va-c-text-light);
+    color: var(--sakura-color-text-muted, #888);
     display: -webkit-box;
     -webkit-line-clamp: 4;
     -webkit-box-orient: vertical;
@@ -179,7 +181,7 @@ defineProps<{
     border-radius: 999px;
     border: 1px solid var(--sakura-color-divider, rgba(0, 0, 0, 0.15));
     font-size: 0.6875rem;
-    color: var(--va-c-text-light);
+    color: var(--sakura-color-text-muted, #888);
   }
 
   &__read-more {
@@ -187,7 +189,7 @@ defineProps<{
     align-items: center;
     gap: 0.15rem;
     font-size: 0.8125rem;
-    color: var(--va-c-primary);
+    color: var(--sakura-color-primary);
     text-decoration: none;
   }
 }

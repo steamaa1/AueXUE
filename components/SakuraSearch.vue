@@ -90,8 +90,9 @@ function toSearch() {
   justify-content: center;
   padding: 0;
   margin: 0;
-  z-index: 9999;
+  z-index: 150;
   background-color: var(--sakura-color-background);
+  backdrop-filter: blur(30px);
   overflow-y: auto;
   pointer-events: auto;
   transition: color 0.2s ease;
@@ -155,7 +156,7 @@ function toSearch() {
     padding: 6px 24px 6px 50px;
     border: 1px solid var(--sakura-color-border);
     box-sizing: border-box;
-    font-weight: 900;
+    font-weight: 600;
     transition: all 0.2s;
 
     &:focus {

@@ -91,7 +91,7 @@ const coverSrc = computed(() => {
 .sakura-gallery-album-page {
   --gallery-page-outer: max(96px, 10vw, env(safe-area-inset-left, 0px));
   --gallery-page-inner: 28px;
-  --gallery-page-header-gap: 28px;
+  --gallery-page-header-gap: var(--sakura-page-header-content-gap, 28px);
   --gallery-page-max-width: 1080px;
 
   width: 100%;
@@ -200,7 +200,7 @@ const coverSrc = computed(() => {
   @media (max-width: 768px) {
     --gallery-page-outer: max(16px, env(safe-area-inset-left, 0px));
     --gallery-page-inner: 12px;
-    --gallery-page-header-gap: 20px;
+    --gallery-page-header-gap: var(--sakura-page-header-content-gap, 28px);
     --gallery-page-max-width: none;
 
     .sakura-page-content {

@@ -72,7 +72,7 @@ watch(loading, async (isLoading) => {
     <p>关于页内容尚未发布。</p>
   </div>
 
-  <ValaxyMain v-else :frontmatter="mergedFrontmatter">
+  <ValaxyMain v-else class="sakura-about-page" :frontmatter="mergedFrontmatter">
     <template #main-content-md>
       <div v-html="aboutData.html" @vue:mounted="onContentMounted" />
     </template>
@@ -94,9 +94,42 @@ watch(loading, async (isLoading) => {
 <style lang="scss">
 .dynamic-about-loading,
 .dynamic-about-empty {
-  text-align: center;
+  min-height: 40vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   padding: 4rem 1rem;
-  color: #858585;
+  text-align: center;
+  color: var(--sakura-color-text-muted, #888);
+}
+
+/*
+ * 关于页沿用文章布局（SakuraPost / ValaxyMain）的封面页头、内容宽度与评论位，
+ * 这里只补充上游 about 页的正文排版与卡片观感，不改动动态内容加载与后台编辑。
+ */
+main.sakura-about-page {
+  width: 100%;
+  min-width: 0;
+
+  .markdown-body {
+    line-height: 1.8;
+    overflow-wrap: anywhere;
+
+    > :first-child {
+      margin-top: 0;
+    }
+
+    img {
+      border-radius: var(--sakura-radius, 12px);
+    }
+  }
+}
+
+@media (max-width: 767px) {
+  main.sakura-about-page .markdown-body {
+    line-height: 1.75;
+    padding-inline: 0;
+  }
 }
 </style>
 

@@ -19,14 +19,10 @@ const navigationMerge = computed(() => themeConfig.value.postFooter?.navigationM
 </script>
 
 <template>
-  <div v-if="prev?.path || next?.path" class="sakura-post-nav" :class="navigationMerge && 'flex'">
+  <div v-if="prev?.path || next?.path" class="sakura-post-nav" :class="{ 'flex is-merge': navigationMerge }">
     <SakuraImageCard
       v-if="prev?.path" v-bind="{ ...props, src: prev.cover, to: prev.path }"
-      class="card-prev" :class="{
-        'mt-10': !navigationMerge,
-        'w-1/2 rounded-l-$sakura-radius': next?.path && navigationMerge,
-        'rounded-$sakura-radius': (navigationMerge && !next?.path) || !navigationMerge,
-      }"
+      class="card-prev"
     >
       <div class="sakura-post-nav-content">
         <span class="sakura-post-nav-label">
@@ -39,10 +35,7 @@ const navigationMerge = computed(() => themeConfig.value.postFooter?.navigationM
     </SakuraImageCard>
     <SakuraImageCard
       v-if="next?.path" v-bind="{ ...props, src: next.cover, to: next.path }"
-      class="card-next" :class="{
-        'w-1/2 rounded-r-$sakura-radius': prev?.path && navigationMerge,
-        'rounded-$sakura-radius': (navigationMerge && !prev?.path) || !navigationMerge,
-      }"
+      class="card-next"
     >
       <div class="sakura-post-nav-content">
         <span flex justify-end class="sakura-post-nav-label">
@@ -58,7 +51,12 @@ const navigationMerge = computed(() => themeConfig.value.postFooter?.navigationM
 
 <style lang="scss" scoped>
 .sakura-post-nav {
+  --sakura-post-nav-height: 150px;
   width: 100%;
+
+  &.is-merge {
+    display: flex;
+  }
 
   &-content {
     display: flex;
@@ -83,13 +81,23 @@ const navigationMerge = computed(() => themeConfig.value.postFooter?.navigationM
 
   &-title {
     color: oklch(97.51% 0.01 244.25);
-    font-weight: bold;
+    font-weight: 700;
+    text-decoration: none;
   }
 
   .sakura-image-card {
-    height: var(--sakura-post-nav-height);
+    position: relative;
+    display: block;
+    overflow: hidden;
     width: 100%;
-    border-radius: 0;
+    height: var(--sakura-post-nav-height);
+    border-radius: var(--sakura-radius, 12px);
+    text-decoration: none;
+
+    /* 上游导航卡片只保留一层 ::before 遮罩，去掉主题 ImageCard 自带的叠加层 */
+    .sakura-image-card-overlay {
+      display: none;
+    }
 
     &::before {
       content: '';
@@ -105,6 +113,43 @@ const navigationMerge = computed(() => themeConfig.value.postFooter?.navigationM
     &:hover::before {
       opacity: 0.4;
     }
+
+    &:hover .sakura-image-card-img {
+      transform: scale(1.2);
+    }
+  }
+
+  .sakura-image-card-img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    pointer-events: none;
+    transition: transform var(--va-transition-duration, 0.3s) ease;
+  }
+
+  /* 合并导航：左右并排并保持外侧圆角，与上游 is-merge 行为一致 */
+  &.is-merge .sakura-image-card {
+    width: 50%;
+    border-radius: 0;
+
+    &.card-prev {
+      border-radius: var(--sakura-radius, 12px) 0 0 var(--sakura-radius, 12px);
+    }
+
+    &.card-next {
+      border-radius: 0 var(--sakura-radius, 12px) var(--sakura-radius, 12px) 0;
+    }
+
+    &:only-child {
+      width: 100%;
+      border-radius: var(--sakura-radius, 12px);
+    }
+  }
+
+  /* 非合并：下一篇与上一篇拉开间距（上游 .card-next 才有 mt） */
+  &:not(.is-merge) .card-next {
+    margin-top: 2.5rem;
   }
 }
 </style>

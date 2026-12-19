@@ -138,15 +138,23 @@ const items = computed(() => series.value?.items || [])
 
 .series-page-main {
   width: 100%;
-  max-width: 880px;
+  max-width: var(--sakura-content-max-width, 960px);
   margin-inline: auto;
   padding-inline: max(40px, 3vw, env(safe-area-inset-left, 0px));
   padding-bottom: 48px;
+  box-sizing: border-box;
 }
 
 .series-disabled {
   margin: 2rem 0;
   text-align: center;
-  color: var(--va-c-text-light);
+  color: var(--sakura-color-text-muted, var(--va-c-text-light));
+}
+
+@media (max-width: 768px) {
+  .series-page-main {
+    padding-inline: max(16px, env(safe-area-inset-left, 0px)) max(16px, env(safe-area-inset-right, 0px));
+    padding-bottom: 32px;
+  }
 }
 </style>

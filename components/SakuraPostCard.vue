@@ -41,22 +41,22 @@ const isPinned = computed(() => {
 
 <template>
   <article
-    hover="scale-101 z-10" class="sakura-card sakura-post-card transition-all duration-500"
+    class="sakura-card sakura-post-card"
     :class="[position, sizeClass, layoutClass, { group: isGroup, 'is-pinned': isPinned }]"
   >
-    <!-- 置顶徽章：与上游一致，右上角倾斜图钉 -->
+    <!-- 置顶徽章：与上游一致，卡片左上角倾斜图钉 -->
     <span v-if="isPinned" class="sakura-post-pin" title="置顶" aria-label="置顶">
       <span class="i-mdi-pin" aria-hidden="true" />
     </span>
 
-    <!-- 系列徽章：有封面时显示在封面左上角 -->
+    <!-- 系列徽章：有封面时显示在封面左上角；置顶卡片下移避开图钉 -->
     <span
       v-if="cover && seriesName"
       class="sakura-post-series"
       :title="`系列：${seriesName}`"
     >{{ seriesName }}</span>
 
-    <SakuraImageCard v-if="cover" class="aspect-video" :to="post.path" :src="cover || defaultImage" v-bind="imageCard" />
+    <SakuraImageCard v-if="cover" class="sakura-post-card__cover aspect-video" :to="post.path" :src="cover || defaultImage" v-bind="imageCard" />
 
     <div flex="~ col" class="post-card-content" :class="cover && 'has-cover'">
       <slot>
@@ -78,54 +78,96 @@ const isPinned = computed(() => {
   background: var(--sakura-post-card-bg);
   min-height: var(--sakura-post-card-height);
   border-radius: var(--sakura-post-card-rd);
-  border-width: 1px;
-  border-style: solid;
+  /* 上游：浅色模式为 1px 黑色描边，卡片本体不带投影 */
+  border: 1px solid rgba(0, 0, 0, 0.85);
+  filter: none;
   transition: transform 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+
+  &:hover {
+    transform: scale(1.01);
+    border-color: var(--sakura-color-primary);
+  }
 
   /* 置顶卡片：主色描边 */
   &.is-pinned {
-    border-color: color-mix(in srgb, var(--sakura-color-primary) 55%, currentColor);
+    border-color: color-mix(in srgb, var(--sakura-color-primary) 55%, rgba(0, 0, 0, 0.85));
   }
 
-  /*
-   * 置顶叠加卡片效果：用多层向外扩散的 box-shadow 模拟"卡片叠放"，
-   * 比伪元素更稳（不受 overflow:hidden 裁切、无需处理负 z-index 层级）。
-   */
-  &.is-pinned {
-    margin-top: 14px;
-    box-shadow:
-      0 -5px 0 -1px var(--sakura-post-card-bg),
-      0 -10px 0 -2px var(--sakura-post-card-bg),
-      0 0 0 1px var(--sakura-color-divider),
-      0 -5px 0 0 var(--sakura-color-divider),
-      0 -10px 0 -1px var(--sakura-color-divider);
-  }
-
-  /* 图钉徽章 */
+  /* 图钉徽章：上游卡片左上角 24px 圆形，主色混合底 + 内高光 */
   .sakura-post-pin {
     position: absolute;
-    top: 10px;
-    right: 12px;
+    top: 6px;
+    left: 6px;
+    right: auto;
     z-index: 2;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 1.6rem;
-    height: 1.6rem;
-    border-radius: 50%;
-    background: var(--sakura-post-card-bg);
-    color: var(--sakura-color-primary);
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+    width: 24px;
+    height: 24px;
+    margin: 0;
+    border: 1px solid color-mix(in srgb, var(--sakura-color-primary) 24%, #fff);
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--sakura-post-card-bg) 82%, var(--sakura-color-primary));
+    color: color-mix(in srgb, var(--sakura-color-primary) 88%, #fff);
+    box-shadow:
+      0 3px 8px color-mix(in srgb, #000 12%, transparent),
+      inset 0 1px 0 color-mix(in srgb, #fff 46%, transparent);
     transform: rotate(-24deg);
+    pointer-events: none;
 
     .i-mdi-pin {
-      width: 1rem;
-      height: 1rem;
+      width: 15px;
+      height: 15px;
+      font-size: 15px;
     }
   }
 
   .post-card-content {
     padding: 20px 39px;
+    min-width: 0;
+  }
+
+  /* 卡片内文字层级（上游基准；首页 size-* 档位会在后面覆盖字号与间距） */
+  :deep(.sakura-post-title) {
+    margin: 0;
+    padding-bottom: 16px;
+    font-size: 1.5rem;
+    font-weight: 700;
+    line-height: 1.25;
+    color: var(--sakura-color-text-deep);
+  }
+
+  :deep(.sakura-post-excerpt) {
+    margin: 0 0 9px;
+    padding-bottom: 8px;
+    font-size: 1rem;
+    line-height: 1.6;
+    color: var(--sakura-color-text);
+  }
+
+  :deep(.sakura-post-meta) {
+    padding-bottom: 8px;
+  }
+
+  /* 封面：上游卡片封面占比由 --sakura-post-card-img-width 控制（非分组/非上下排列） */
+  &:not(.group):not(.layout-stack) > .sakura-post-card__cover {
+    flex: 0 0 var(--sakura-post-card-img-width);
+    width: var(--sakura-post-card-img-width);
+    max-width: var(--sakura-post-card-img-width);
+    height: 100%;
+    align-self: stretch;
+    display: block;
+    overflow: hidden;
+    min-height: 0;
+
+    img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center;
+      display: block;
+    }
   }
 
   @at-root html.dark & {
@@ -133,6 +175,10 @@ const isPinned = computed(() => {
 
     &:hover {
       border-color: var(--sakura-color-primary);
+    }
+
+    &.is-pinned {
+      border-color: color-mix(in srgb, var(--sakura-color-primary) 45%, var(--sakura-color-divider));
     }
   }
 
@@ -149,6 +195,7 @@ const isPinned = computed(() => {
 
     .sakura-image-card {
       width: 100%;
+      max-width: 100%;
     }
   }
 
@@ -199,11 +246,12 @@ const isPinned = computed(() => {
     --sakura-post-card-height: 200px;
   }
 
-  /* ===== 系列徽章：封面左上角，红渐变底、白字，与首页截图样式一致 ===== */
+  /* ===== 系列徽章：封面左上角 8px（既有需求），红渐变底、白字 ===== */
   .sakura-post-series {
     position: absolute;
     top: 8px;
     left: 8px;
+    right: auto;
     z-index: 3;
     display: inline-flex;
     align-items: center;
@@ -230,6 +278,11 @@ const isPinned = computed(() => {
       0 0 10px color-mix(in srgb, var(--sakura-color-primary) 40%, transparent),
       0 4px 10px rgba(0, 0, 0, 0.26),
       0 1px 3px rgba(0, 0, 0, 0.16);
+  }
+
+  /* 置顶卡片：图钉占 top 6px + 24px 高，系列徽章下移到图钉下方 8px 处，避免重叠 */
+  &.is-pinned .sakura-post-series {
+    top: 38px;
   }
 
   /* ===== 首页卡片尺寸档位：高度 + 封面占比 + 字号一起分档 ===== */
@@ -324,6 +377,7 @@ const isPinned = computed(() => {
     .sakura-image-card {
       flex: none;
       width: 100%;
+      max-width: 100%;
       height: var(--sakura-post-card-stack-cover-height, 230px);
       aspect-ratio: auto;
     }
@@ -348,6 +402,7 @@ const isPinned = computed(() => {
 
       .sakura-image-card {
         width: 100%;
+        max-width: 100%;
         height: auto;
         aspect-ratio: 16 / 9;
       }
@@ -360,12 +415,23 @@ const isPinned = computed(() => {
 
     &.layout-stack:not(.group) {
       .sakura-image-card {
+        width: 100%;
+        max-width: 100%;
         height: var(--sakura-post-card-stack-cover-height, 230px);
       }
 
       .post-card-content {
         padding-inline: 20px;
       }
+    }
+
+    /* 未指定排版档位（分类/标签等）的卡片：窄屏封面同样铺满并保持 16:9 */
+    &:not(.group):not(.layout-stack) > .sakura-post-card__cover {
+      flex: 0 0 auto;
+      width: 100%;
+      max-width: 100%;
+      height: auto;
+      aspect-ratio: 16 / 9;
     }
   }
 }

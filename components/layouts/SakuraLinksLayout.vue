@@ -85,7 +85,8 @@ const coverSrc = computed(() => {
 .sakura-links-page {
   --links-page-outer: max(40px, 3vw, env(safe-area-inset-left, 0px));
   --links-page-inner: 24px;
-  --links-page-header-gap: 28px;
+  --links-page-header-gap: var(--sakura-page-header-content-gap, 28px);
+  --link-card-width: 210px;
 
   width: 100%;
   display: flex;
@@ -166,10 +167,14 @@ const coverSrc = computed(() => {
   @media (max-width: 768px) {
     --links-page-outer: 0px;
     --links-page-inner: 8px;
-    --links-page-header-gap: 20px;
+    --links-page-header-gap: var(--sakura-page-header-content-gap, 28px);
+
+    .links-page-header {
+      padding-inline: 14px;
+    }
 
     .sakura-page-content {
-      padding-inline: max(8px, env(safe-area-inset-left, 0px)) max(8px, env(safe-area-inset-right, 0px)) !important;
+      padding-inline: max(10px, env(safe-area-inset-left, 0px)) max(10px, env(safe-area-inset-right, 0px)) !important;
       border-radius: 0;
     }
   }

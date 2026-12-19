@@ -239,6 +239,13 @@ onUnmounted(() => {
   position: relative;
   z-index: 1;
   box-sizing: border-box;
+  overflow-x: clip;
+
+  > .form-wrap,
+  > .envelope-mobile {
+    position: relative;
+    z-index: 2;
+  }
 }
 
 .form-wrap {
@@ -326,7 +333,7 @@ onUnmounted(() => {
 .title3 {
   margin: 12px 0 8px;
   text-decoration: none;
-  color: var(--sakura-color-primary, #fe9500);
+  color: var(--sakura-color-primary);
   text-align: center;
   font-size: 1.15rem;
   font-weight: 700;
@@ -380,6 +387,10 @@ onUnmounted(() => {
   margin-bottom: 40px;
   padding-inline: 10px;
   box-sizing: border-box;
+
+  .sakura-comment {
+    margin-top: 0;
+  }
 }
 
 @media screen and (max-width: 767px) {
@@ -410,7 +421,7 @@ onUnmounted(() => {
   }
 
   .comments-main {
-    padding: 5px 16px 12px;
+    padding: 5px 12px 12px;
   }
 
   .comments p {
@@ -466,6 +477,7 @@ onUnmounted(() => {
     flex-direction: column;
     align-items: center;
     box-sizing: border-box;
+    padding: 0 0 48px;
   }
 
   .sakura-page-content > * {
@@ -477,11 +489,16 @@ onUnmounted(() => {
 
   @media (max-width: 767px) {
     .sakura-page-content > * {
-      max-width: none;
+      width: auto;
+      max-width: 100%;
     }
 
     .sakura-page-content {
-      padding-inline: max(10px, env(safe-area-inset-left, 0px)) max(10px, env(safe-area-inset-right, 0px));
+      padding-inline: max(24px, env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px));
+    }
+
+    .sakura-comment {
+      padding-inline: 12px;
     }
   }
 

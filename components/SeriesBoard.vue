@@ -281,13 +281,13 @@ onUnmounted(() => observer?.disconnect())
   &__meta {
     margin: 0.3rem 0 0;
     font-size: 0.8125rem;
-    color: var(--va-c-text-light);
+    color: var(--sakura-color-text-muted, #888);
   }
 
   &__empty {
     margin: 2rem 0;
     text-align: center;
-    color: var(--va-c-text-light);
+    color: var(--sakura-color-text-muted, #888);
   }
 }
 
@@ -300,9 +300,9 @@ onUnmounted(() => observer?.disconnect())
 .series-card {
   display: flex;
   flex-direction: column;
-  border-radius: 16px;
+  border-radius: var(--sakura-radius, 12px);
   overflow: hidden;
-  background: var(--sakura-post-card-bg, var(--va-c-bg-soft));
+  background: var(--sakura-post-card-bg, var(--sakura-color-background));
   border: 1px solid var(--sakura-color-divider, rgba(0, 0, 0, 0.1));
   color: inherit;
   text-decoration: none;
@@ -313,7 +313,7 @@ onUnmounted(() => observer?.disconnect())
     box-shadow: 0 12px 28px rgba(0, 0, 0, 0.1);
 
     .series-card__name {
-      color: var(--va-c-primary);
+      color: var(--sakura-color-primary);
     }
   }
 
@@ -322,7 +322,7 @@ onUnmounted(() => observer?.disconnect())
     width: 100%;
     aspect-ratio: 16 / 10;
     overflow: hidden;
-    background: var(--va-c-bg-soft);
+    background: var(--sakura-post-card-bg, var(--sakura-color-background));
 
     img {
       width: 100%;
@@ -364,7 +364,7 @@ onUnmounted(() => observer?.disconnect())
     margin: 0.35rem 0 0;
     font-size: 0.8125rem;
     line-height: 1.55;
-    color: var(--va-c-text-light);
+    color: var(--sakura-color-text-muted, #888);
     display: -webkit-box;
     -webkit-line-clamp: 2;
     -webkit-box-orient: vertical;
@@ -391,8 +391,8 @@ onUnmounted(() => observer?.disconnect())
     cursor: pointer;
 
     &:hover {
-      border-color: var(--va-c-primary);
-      color: var(--va-c-primary);
+      border-color: var(--sakura-color-primary);
+      color: var(--sakura-color-primary);
     }
   }
 
@@ -406,13 +406,13 @@ onUnmounted(() => observer?.disconnect())
     margin: 0.4rem 0 0;
     font-size: 0.875rem;
     line-height: 1.6;
-    color: var(--va-c-text-light);
+    color: var(--sakura-color-text-muted, #888);
   }
 
   &__meta {
     margin: 0.3rem 0 0;
     font-size: 0.8125rem;
-    color: var(--va-c-text-light);
+    color: var(--sakura-color-text-muted, #888);
   }
 }
 
@@ -438,8 +438,8 @@ onUnmounted(() => observer?.disconnect())
   cursor: pointer;
 
   &:hover {
-    border-color: var(--va-c-primary);
-    color: var(--va-c-primary);
+    border-color: var(--sakura-color-primary);
+    color: var(--sakura-color-primary);
   }
 }
 </style>

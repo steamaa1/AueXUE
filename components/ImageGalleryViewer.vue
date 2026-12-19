@@ -401,7 +401,7 @@ onUnmounted(() => {
   z-index: 2;
   width: 72px;
   height: 54px;
-  border: 2px solid var(--sakura-color-primary, #fe9500);
+  border: 2px solid var(--sakura-color-primary, #df9193);
   border-radius: 8px;
   pointer-events: none;
   transform: translateX(-50%);

@@ -268,9 +268,9 @@ onBeforeRouteLeave(() => {
     position: relative;
     padding: 0;
     border: none;
-    border-radius: 12px;
+    border-radius: var(--sakura-radius, 12px);
     overflow: hidden;
-    background: var(--sakura-card-bg);
+    background: var(--sakura-post-card-bg, var(--sakura-color-background));
     cursor: zoom-in;
     aspect-ratio: 1;
     box-shadow: 0 4px 14px rgb(0 0 0 / 8%);
@@ -292,6 +292,11 @@ onBeforeRouteLeave(() => {
 
     &:hover {
       box-shadow: 0 10px 22px rgb(0 0 0 / 14%);
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--sakura-color-primary, #df9193);
+      outline-offset: 2px;
     }
   }
 

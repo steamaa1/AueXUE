@@ -52,6 +52,9 @@ watch(
           <slot name="content">
             <div class="sakura-search">
               <div class="sakura-search-form-wrap">
+                <p class="sakura-search-prompt">
+                  想要找点什么呢？
+                </p>
                 <form class="sakura-search-form" @submit.prevent="submitSearch">
                   <span class="sakura-search-form__icon i-mdi-magnify" aria-hidden="true" />
                   <input
@@ -90,9 +93,9 @@ watch(
                   <article
                     v-for="result in results"
                     :key="result.slug"
-                    class="post-entry"
+                    class="post-entry search-result-entry"
                   >
-                    <AppLink :to="result.path" class="post-entry__cover-link">
+                    <AppLink :to="result.path" class="post-entry__cover-link search-result-entry__cover">
                       <div class="feature">
                         <div class="flex-center overlay">
                           <div i-fa-file-text-o />
@@ -101,31 +104,25 @@ watch(
                       </div>
                     </AppLink>
 
-                    <div class="post-entry__body">
-                      <div class="post-entry__meta">
-                        <h3 class="sakura-search-result-title entry-title">
+                    <div class="post-entry__body search-result-entry__body">
+                      <div class="post-entry__meta search-result-entry__head">
+                        <h3 class="sakura-search-result-title entry-title search-result-entry__title">
                           <AppLink :to="result.path">
                             {{ result.title }}
                           </AppLink>
                         </h3>
 
-                        <div class="p-time">
+                        <div class="p-time search-result-entry__date">
                           <span i-mdi-access-time class="p-time__icon" aria-hidden="true" />
                           发布于 {{ result.date }}
                         </div>
                       </div>
 
-                      <p v-if="result.excerpt" class="sakura-search-result-excerpt">
+                      <p v-if="result.excerpt" class="sakura-search-result-excerpt search-result-entry__excerpt">
                         {{ result.excerpt }}
                       </p>
 
-                      <div class="post-more">
-                        <AppLink :to="result.path" aria-label="阅读全文">
-                          <SakuraDots class="post-more__dots" />
-                        </AppLink>
-                      </div>
-
-                      <hr class="post-entry__divider">
+                      <hr class="post-entry__divider search-result-entry__divider">
                     </div>
                   </article>
                 </div>
@@ -140,10 +137,10 @@ watch(
 
 <style lang="scss" scoped>
 .sakura-search {
-  --search-form-max: 40rem;
+  --search-form-max: 45rem;
 
   box-sizing: border-box;
-  width: min(100%, 800px);
+  width: min(100%, 720px);
   min-width: 0;
   margin-inline: auto;
   margin-top: var(--sakura-navbar-spacing, var(--sakura-navbar-height));
@@ -158,10 +155,21 @@ watch(
 
 .sakura-search-form-wrap {
   display: flex;
+  flex-direction: column;
+  align-items: center;
   justify-content: center;
   width: 100%;
   min-width: 0;
   margin-bottom: 1.25rem;
+}
+
+/* 上游搜索页提示语：居中、正文色 */
+.sakura-search-prompt {
+  margin: 0 0 12px;
+  color: var(--sakura-color-text);
+  font-size: 1rem;
+  line-height: 1.6;
+  text-align: center;
 }
 
 .sakura-search-form {
@@ -170,29 +178,21 @@ watch(
   align-items: center;
   gap: 0.625rem;
   width: min(100%, var(--search-form-max));
-  padding: 0.5rem 0.55rem 0.5rem 1rem;
-  border: 2px solid var(--sakura-color-primary, #df9193);
+  padding: 0.4rem 0.45rem 0.4rem 1.15rem;
+  border: 1px solid #dcdcdc;
   border-radius: 999px;
-  background: var(--sakura-post-card-bg, var(--va-c-bg-soft, #fff));
-  box-shadow:
-    0 4px 18px rgb(223 145 147 / 16%),
-    0 1px 0 rgb(255 255 255 / 65%) inset;
-  transition:
-    border-color 0.2s ease,
-    box-shadow 0.2s ease;
+  background: var(--sakura-color-background);
+  transition: border-color 0.2s ease;
 
   &:focus-within {
-    border-color: color-mix(in srgb, var(--sakura-color-primary, #df9193) 85%, #000 15%);
-    box-shadow:
-      0 6px 22px rgb(223 145 147 / 24%),
-      0 0 0 3px rgb(223 145 147 / 14%);
+    border-color: var(--sakura-color-primary);
   }
 
   &__icon {
     flex-shrink: 0;
     width: 1.375rem;
     height: 1.375rem;
-    color: var(--sakura-color-primary, #df9193);
+    color: var(--sakura-color-text-muted, #888);
   }
 
   &__input {
@@ -201,38 +201,35 @@ watch(
     border: none;
     background: transparent;
     color: var(--sakura-color-text);
-    font-size: 1.0625rem;
-    font-weight: 500;
+    font-size: 1.15rem;
+    font-weight: 400;
     line-height: 1.45;
     outline: none;
 
     &::placeholder {
-      color: var(--sakura-color-text-light, #aaa);
+      color: color-mix(in srgb, var(--sakura-color-text-muted, #888) 72%, transparent);
       font-weight: 400;
     }
   }
 
   &__btn {
     flex-shrink: 0;
-    height: 2.5rem;
+    height: 2.375rem;
     padding: 0 1.125rem;
     border: none;
     border-radius: 999px;
     background: var(--sakura-color-primary, #df9193);
     color: #fff;
-    font-size: 0.9375rem;
-    font-weight: 700;
+    font-size: 0.9rem;
+    font-weight: 600;
     letter-spacing: 0.02em;
     cursor: pointer;
-    box-shadow: 0 2px 8px rgb(223 145 147 / 35%);
     transition:
-      transform 0.15s ease,
-      box-shadow 0.15s ease,
+      background-color 0.15s ease,
       opacity 0.15s ease;
 
     &:hover:not(:disabled) {
-      transform: translateY(-1px);
-      box-shadow: 0 4px 12px rgb(223 145 147 / 42%);
+      background: var(--sakura-color-action, var(--va-c-primary-dark, #c9787a));
     }
 
     &:disabled {
@@ -254,12 +251,13 @@ watch(
     width: 100%;
     max-width: 100%;
     margin: 0 0 1rem;
-    padding: 0.625rem 0.875rem;
-    border: 1px dashed var(--sakura-color-divider);
-    color: var(--sakura-color-text);
-    font-size: 1.125rem;
+    padding: 0;
+    border: none;
+    color: var(--sakura-color-text-muted, #888);
+    font-size: 0.95rem;
     font-weight: 400;
     line-height: 1.5;
+    text-align: center;
     word-break: break-word;
   }
 }
@@ -277,8 +275,8 @@ watch(
 
 .post-entry {
   display: flex;
-  gap: 1.5rem;
-  align-items: flex-start;
+  gap: 1rem;
+  align-items: center;
   width: 100%;
   min-width: 0;
   margin-bottom: 0.5rem;
@@ -301,11 +299,19 @@ watch(
   }
 
   &__divider {
-    width: 33%;
-    margin: 2.5rem auto 2rem;
+    width: 50%;
+    margin: 0.875rem auto 0;
     border: none;
-    border-top: 1px solid var(--sakura-color-divider);
+    border-top: 1px dashed rgb(0 0 0 / 22%);
   }
+
+  &:last-child &__divider {
+    display: none;
+  }
+}
+
+html.dark .post-entry__divider {
+  border-top-color: rgb(255 255 255 / 30%);
 }
 
 .entry-title {
@@ -314,10 +320,12 @@ watch(
   a {
     display: block;
     color: var(--sakura-color-text-deep);
-    font-size: 1.25rem;
+    font-size: 1.125rem;
     font-weight: 400;
-    line-height: 1.45;
+    line-height: 1.35;
+    font-family: var(--va-font-serif);
     word-break: break-word;
+    overflow-wrap: anywhere;
 
     &:hover {
       color: var(--sakura-color-primary);
@@ -326,10 +334,10 @@ watch(
 }
 
 .sakura-search-result-excerpt {
-  margin: 0.5rem 0 0;
+  margin: 0.25rem 0 0;
   color: var(--sakura-color-text);
-  font-size: 0.9375rem;
-  line-height: 1.65;
+  font-size: 0.875rem;
+  line-height: 1.55;
   word-break: break-word;
   overflow-wrap: anywhere;
 }
@@ -338,7 +346,7 @@ watch(
   display: inline-flex;
   flex-shrink: 0;
   align-items: center;
-  gap: 0.2rem;
+  gap: 0.25rem;
   color: var(--sakura-color-text);
   font-size: 0.75rem;
   white-space: nowrap;
@@ -349,22 +357,10 @@ watch(
   }
 }
 
-.post-more {
-  margin-top: 0.35rem;
-  color: var(--sakura-color-text);
-  font-size: 1.5rem;
-  text-align: right;
-
-  &__dots {
-    float: right;
-    margin-top: 0.35rem;
-  }
-}
-
 .feature {
   position: relative;
-  width: 100px;
-  height: 100px;
+  width: 72px;
+  height: 72px;
   padding: 2px;
   overflow: hidden;
   border: 1px solid var(--sakura-color-divider);
@@ -382,8 +378,8 @@ watch(
 
   div {
     color: oklch(100% 0 0);
-    font-size: 1.5rem;
-    line-height: 94px;
+    font-size: 1.25rem;
+    line-height: 66px;
   }
 }
 
@@ -440,13 +436,13 @@ watch(
   }
 
   .page-header .page-title {
-    font-size: 0.9375rem;
-    padding: 0.5rem 0.75rem;
+    font-size: 0.875rem;
+    padding: 0;
   }
 
   .post-entry {
     flex-direction: row;
-    align-items: flex-start;
+    align-items: center;
     gap: 0.75rem;
     text-align: left;
 
@@ -457,8 +453,8 @@ watch(
     }
 
     &__divider {
-      width: 40%;
-      margin: 1.25rem auto 1rem;
+      width: 50%;
+      margin: 0.875rem auto 0;
     }
   }
 
@@ -484,15 +480,6 @@ watch(
   .overlay div {
     line-height: 58px;
     font-size: 1.125rem;
-  }
-
-  .post-more {
-    text-align: left;
-
-    &__dots {
-      float: none;
-      margin-top: 0.15rem;
-    }
   }
 }
 </style>
@@ -553,9 +540,12 @@ html.dark .sakura-search-page {
   }
 
   .sakura-search-form {
-    box-shadow:
-      0 4px 18px rgb(0 0 0 / 28%),
-      0 1px 0 rgb(255 255 255 / 6%) inset;
+    border-color: rgb(255 255 255 / 22%);
+    box-shadow: none;
+
+    &:focus-within {
+      border-color: var(--sakura-color-primary);
+    }
   }
 }
 </style>

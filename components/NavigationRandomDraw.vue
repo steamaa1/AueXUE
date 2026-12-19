@@ -581,7 +581,7 @@ watch(() => props.drawVideos, () => {
     width: var(--nav-card-size);
     height: var(--nav-card-size);
     padding: 8px 6px 6px;
-    border-radius: 12px;
+    border-radius: var(--sakura-radius, 12px);
     border: 1.5px solid color-mix(in srgb, var(--site-color, var(--sakura-color-primary)) 42%, var(--sakura-color-divider, rgb(0 0 0 / 12%)));
     background: color-mix(in srgb, var(--site-color, var(--sakura-color-primary)) 7%, var(--sakura-card-bg));
     box-shadow: 0 4px 14px color-mix(in srgb, var(--site-color, var(--sakura-color-primary)) 10%, transparent);
@@ -632,7 +632,7 @@ watch(() => props.drawVideos, () => {
     height: var(--nav-card-size);
     padding: 8px 10px 6px;
     border: 1.5px solid color-mix(in srgb, var(--site-color, var(--sakura-color-primary)) 42%, var(--sakura-color-divider, rgb(0 0 0 / 12%)));
-    border-radius: 12px;
+    border-radius: var(--sakura-radius, 12px);
     background: color-mix(in srgb, var(--site-color, var(--sakura-color-primary)) 7%, var(--sakura-card-bg, #fff));
     color: var(--sakura-color-text-deep, inherit);
     cursor: pointer;

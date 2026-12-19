@@ -182,6 +182,8 @@ onUnmounted(() => {
 
 <style lang="scss" scoped>
 .sakura-music {
+  --sakura-music-size: 44px;
+  --sakura-music-gap: 10px;
   --sakura-music-edge-x: max(16px, env(safe-area-inset-left, 0px));
   --sakura-music-edge-y: max(20px, env(safe-area-inset-bottom, 0px));
 
@@ -191,7 +193,7 @@ onUnmounted(() => {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 10px;
+  gap: var(--sakura-music-gap);
 
   &--left {
     left: var(--sakura-music-edge-x);
@@ -204,12 +206,12 @@ onUnmounted(() => {
   }
 
   &__toggle {
-    width: 48px;
-    height: 48px;
+    width: var(--sakura-music-size);
+    height: var(--sakura-music-size);
     border-radius: 50%;
     border: none;
-    background: var(--va-c-primary);
-    color: #fff;
+    background: var(--sakura-color-background);
+    color: var(--va-c-primary-dark);
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -222,6 +224,12 @@ onUnmounted(() => {
     }
   }
 
+    &.is-open .sakura-music__toggle {
+      background: var(--va-c-primary);
+      color: #fff;
+      box-shadow: 0 8px 24px rgba(var(--va-c-primary-rgb), 0.45);
+    }
+
   &__disc {
     width: 1.5rem;
     height: 1.5rem;
@@ -229,9 +237,9 @@ onUnmounted(() => {
   }
 
   &__panel {
-    width: min(340px, calc(100vw - 32px));
-    border-radius: 14px;
-    background: var(--sakura-post-card-bg, var(--va-c-bg));
+    width: min(360px, calc(100vw - 32px));
+    border-radius: var(--sakura-radius);
+    background: var(--sakura-color-background);
     border: 1px solid var(--sakura-color-divider, rgba(0, 0, 0, 0.1));
     box-shadow: 0 14px 36px rgba(0, 0, 0, 0.16);
     padding: 0.6rem 0.7rem 0.8rem;
@@ -273,7 +281,7 @@ onUnmounted(() => {
   &__hint {
     margin: 0.4rem 0;
     font-size: 0.75rem;
-    color: var(--va-c-text-light);
+    color: var(--sakura-color-text-muted);
 
     &--error {
       color: #c0392b;

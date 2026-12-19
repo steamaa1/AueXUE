@@ -39,6 +39,12 @@ function handleClick(event: MouseEvent, link: string) {
 </template>
 
 <style lang="scss" scoped>
+.va-toc {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
 .root {
   position: relative;
   z-index: 1;
@@ -51,7 +57,7 @@ function handleClick(event: MouseEvent, link: string) {
 .outline-link {
   display: block;
   line-height: 28px;
-  color: var(--va-c-text-light);
+  color: var(--sakura-color-text-muted);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;

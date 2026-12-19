@@ -77,7 +77,7 @@ const albums = computed(() => galleryHub.value?.albums || [])
 .sakura-gallery-page {
   --gallery-page-outer: max(96px, 10vw, env(safe-area-inset-left, 0px));
   --gallery-page-inner: 28px;
-  --gallery-page-header-gap: 28px;
+  --gallery-page-header-gap: var(--sakura-page-header-content-gap, 28px);
   --gallery-page-max-width: 1080px;
 
   width: 100%;
@@ -148,10 +148,32 @@ const albums = computed(() => galleryHub.value?.albums || [])
     border-radius: var(--sakura-radius);
   }
 
+  /* 对齐上游相册索引的网格留白：桌面 42/36、窄屏 30/18 与条目内边距 */
+  &:not(.sakura-gallery-album-page) {
+    .album-grid .album-grid__list {
+      gap: 42px 36px;
+    }
+
+    .album-grid .album-grid__item {
+      padding: 18px 16px;
+    }
+
+    @media (max-width: 768px) {
+      .album-grid .album-grid__list {
+        gap: 30px 18px;
+        max-width: 330px;
+      }
+
+      .album-grid .album-grid__item {
+        padding: 10px 9px 12px;
+      }
+    }
+  }
+
   @media (max-width: 768px) {
     --gallery-page-outer: max(16px, env(safe-area-inset-left, 0px));
     --gallery-page-inner: 12px;
-    --gallery-page-header-gap: 20px;
+    --gallery-page-header-gap: var(--sakura-page-header-content-gap, 28px);
     --gallery-page-max-width: none;
 
     .sakura-page-content {

@@ -71,7 +71,7 @@ const parsed = computed(() => {
     font-size: 1.75rem;
     font-weight: 800;
     line-height: 1;
-    color: var(--va-c-primary);
+    color: var(--sakura-color-primary);
     font-variant-numeric: tabular-nums;
   }
 

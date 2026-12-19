@@ -33,13 +33,23 @@ function onClick() {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 1.6rem;
-  height: 1.6rem;
+  width: 2.75rem;
+  height: 2.75rem;
   padding: 0;
   border: none;
   background: transparent;
   color: inherit;
   cursor: pointer;
+  transition: color 0.2s ease, background-color 0.2s ease, transform 0.2s ease;
+
+  &:hover {
+    color: var(--sakura-color-primary);
+    background: color-mix(in srgb, var(--sakura-color-primary) 12%, transparent);
+  }
+
+  &:active {
+    transform: scale(0.94);
+  }
 
   > div {
     width: 1.35em;

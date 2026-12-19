@@ -156,9 +156,20 @@ onMounted(() => {
 
 <style lang="scss">
 .sakura-hero-background {
-  height: 100dvh;
+  position: relative;
   width: 100%;
+  height: 100%;
   overflow: hidden;
+  background: linear-gradient(45deg, var(--sakura-hero-placeholder-from), var(--sakura-hero-placeholder-to));
+
+  &::after {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    background: linear-gradient(180deg, rgb(0 0 0 / 12%), rgb(0 0 0 / 34%));
+    content: '';
+    pointer-events: none;
+  }
 
   &--no-transition {
     .fade-enter-active,
@@ -172,72 +183,71 @@ onMounted(() => {
   }
 
   &-img {
-    height: 100%;
+    position: relative;
+    z-index: 0;
     width: 100%;
+    height: 100%;
+    max-width: none;
     background-size: cover;
     background-position: center;
     object-fit: cover;
   }
 
   &-default {
-    background: linear-gradient(
-      45deg,
-      var(--sakura-color-primary),
-      var(--sakura-color-primary)
-    );
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(45deg, var(--sakura-hero-placeholder-from), var(--sakura-hero-placeholder-to));
     background-size: 600% 600%;
     animation: gradient-background 10s ease infinite;
   }
 
   @keyframes gradient-background {
-    0% {
-      background-position: 0% 50%;
-    }
-
-    50% {
-      background-position: 100% 50%;
-    }
-
-    100% {
-      background-position: 0% 50%;
-    }
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
   }
 
   .fade-enter-active,
   .fade-leave-active {
-    transition: opacity 0.5s;
+    transition: opacity 0.5s ease;
   }
 
-  .fade-enter,
+  .fade-enter-from,
   .fade-leave-to {
     opacity: 0;
   }
 
-  .slide-right {
-    &-enter-active,
-    &-leave-active {
-      transition: transform 1s ease;
-    }
-
-    &-enter-from,
-    &-leave-to {
-      transform: translateX(-100%);
-    }
-
-    &-enter-to,
-    &-leave-from {
-      transform: translateX(0);
-    }
-  }
-
+  .slide-right-enter-active,
+  .slide-right-leave-active,
   .slide-left-enter-active,
   .slide-left-leave-active {
     transition: transform 1s ease;
   }
 
-  .slide-left-enter,
+  .slide-right-enter-from,
+  .slide-right-leave-to {
+    transform: translateX(-100%);
+  }
+
+  .slide-right-enter-to,
+  .slide-right-leave-from {
+    transform: translateX(0);
+  }
+
+  .slide-left-enter-from,
   .slide-left-leave-to {
     transform: translateX(100%);
+  }
+
+  .slide-left-enter-to,
+  .slide-left-leave-from {
+    transform: translateX(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sakura-hero-background-default {
+    animation: none;
   }
 }
 </style>
