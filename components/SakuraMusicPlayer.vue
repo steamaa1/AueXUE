@@ -66,6 +66,25 @@ const errorMessage = ref('')
 const hostRef = ref<HTMLElement | null>(null)
 let aplayer: APlayerInstance | null = null
 let mountToken = 0
+/** 当前 APlayer 已加载的配置指纹：展开 / 收起面板时用于复用实例，避免重复请求列表 */
+let loadedConfigKey = ''
+let pendingConfigKey = ''
+
+/** 影响歌曲列表与播放地址的配置指纹；只有这些值变化时才重建播放器 */
+const configKey = computed(() => JSON.stringify([
+  api.value,
+  trackId.value,
+  chkId.value,
+  keyword.value,
+  music.value.server,
+  music.value.type,
+  music.value.chkServer,
+  music.value.chkType,
+  music.value.chkLevel,
+  music.value.chkSize,
+  music.value.chkIndex,
+  music.value.chkLoadLyric,
+]))
 
 /** 依次注入 script，已存在则复用 */
 function loadScript(src: string) {
@@ -112,6 +131,7 @@ function destroyPlayer() {
     }
   }
   aplayer = null
+  loadedConfigKey = ''
   if (hostRef.value)
     hostRef.value.innerHTML = ''
 }
@@ -157,7 +177,17 @@ async function mountPlayer() {
   if (!hostRef.value || !hasSource.value)
     return
 
+  const key = configKey.value
+
+  // 已加载且配置未变：直接复用现有 APlayer，不重新请求列表、不重置播放进度
+  if (aplayer && loadedConfigKey === key)
+    return
+  // 同一配置正在加载：避免连续展开 / 收起触发重复请求
+  if (loading.value && pendingConfigKey === key)
+    return
+
   const token = ++mountToken
+  pendingConfigKey = key
   loading.value = true
   failed.value = false
   errorMessage.value = ''
@@ -193,6 +223,7 @@ async function mountPlayer() {
       theme: '#DF9193',
       listFolded: true,
     })
+    loadedConfigKey = key
   }
   catch (error) {
     if (token !== mountToken)
@@ -203,8 +234,10 @@ async function mountPlayer() {
       : '音乐播放器加载失败，请稍后重试'
   }
   finally {
-    if (token === mountToken)
+    if (token === mountToken) {
       loading.value = false
+      pendingConfigKey = ''
+    }
   }
 }
 
@@ -215,31 +248,20 @@ function toggle() {
 watch(open, (value) => {
   if (typeof window !== 'undefined')
     window.localStorage.setItem(STORAGE_KEY, value ? '1' : '0')
+  // 收起面板只隐藏不销毁；再次展开复用已有 APlayer（配置变化时才重建）
   if (value)
     void mountPlayer()
 })
 
 /** 后台切换音源 / 歌单 / 音质后，若面板已打开则重建播放器 */
-watch(
-  () => [
-    api.value,
-    trackId.value,
-    chkId.value,
-    keyword.value,
-    music.value.server,
-    music.value.type,
-    music.value.chkServer,
-    music.value.chkType,
-    music.value.chkLevel,
-    music.value.chkSize,
-    music.value.chkIndex,
-    music.value.chkLoadLyric,
-  ],
-  () => {
-    if (open.value)
-      void mountPlayer()
-  },
-)
+watch(configKey, () => {
+  if (!hasSource.value) {
+    destroyPlayer()
+    return
+  }
+  if (open.value)
+    void mountPlayer()
+})
 
 function onKeydown(event: KeyboardEvent) {
   if (event.key === 'Escape' && open.value)
