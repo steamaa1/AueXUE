@@ -6,4 +6,6 @@ export interface CloudflareEnv {
   ADMIN_PASSWORD?: string
   ADMIN_API_TOKEN?: string
   SITE_URL?: string
+  /** ChKSz 音乐 API 密钥（wrangler secret / .dev.vars） */
+  CHKSZ_API_KEY?: string
 }

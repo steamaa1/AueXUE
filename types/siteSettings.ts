@@ -75,18 +75,53 @@ export interface ServiceSettings {
   hitokotoApi: string
 }
 
-/** 固定位置音乐播放器 */
+/** 音乐接口来源：meting = i-meto 公共接口；chkapi = ChKSz API */
+export type MusicApiProvider = 'meting' | 'chkapi'
+
+/** ChKSz 网易云音质等级 */
+export type MusicChkLevel = 'standard' | 'exhigh' | 'lossless' | 'hires' | 'jyeffect' | 'sky' | 'jymaster'
+
+/** ChKSz 平台 */
+export type MusicChkServer = 'netease' | 'tencent' | 'kugou'
+
+/** ChKSz QQ / 酷狗音质 */
+export type MusicChkSize = '128k' | '320k' | 'flac' | 'hires' | 'master'
+
+/**
+ * 固定位置音乐播放器。
+ *
+ * server / type / id 是 Meting 的配置；chk* 是 ChKSz 的独立配置。
+ * 两套配置各自保存、互不覆盖，后台切回 Meting 时无需重填。
+ */
 export interface MusicSettings {
   /** 是否显示播放器 */
   enable: boolean
-  /** 音乐平台：netease / tencent / kugou 等 */
+  /** 音乐接口来源，默认 meting */
+  api: MusicApiProvider
+  /** Meting 音乐平台：netease / tencent / kugou 等 */
   server: string
-  /** 资源类型：playlist / album / song */
+  /** Meting 资源类型：playlist / album / song */
   type: string
-  /** 歌单 / 专辑 / 单曲 ID */
+  /** Meting 歌单 / 专辑 / 单曲 ID */
   id: string
   /** 播放器停靠位置 */
   position: 'left' | 'right'
+  /** ChKSz 音乐平台 */
+  chkServer: MusicChkServer
+  /** ChKSz 资源类型：netease 支持 playlist / song；QQ、酷狗仅支持 song */
+  chkType: 'playlist' | 'song'
+  /** ChKSz 歌单 / 单曲 ID；QQ 单曲模式下可作为 mid，酷狗作为歌曲 ID */
+  chkId: string
+  /** ChKSz 网易云音质等级 */
+  chkLevel: MusicChkLevel
+  /** ChKSz QQ / 酷狗音质 */
+  chkSize: MusicChkSize
+  /** ChKSz QQ / 酷狗关键词点歌；非空时优先于 chkId */
+  chkKeyword: string
+  /** ChKSz QQ / 酷狗关键词搜索结果序号（1-50） */
+  chkIndex: number
+  /** ChKSz 模式是否加载歌词（会额外消耗额度） */
+  chkLoadLyric: boolean
 }
 
 /** 首页布局 */

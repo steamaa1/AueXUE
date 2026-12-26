@@ -16,6 +16,7 @@ import { onRequest as handleLinks } from '../functions/api/links/[[path]]'
 import { onRequest as handleNotice } from '../functions/api/notice/[[path]]'
 import { onRequest as handleSiteSettings } from '../functions/api/site-settings/[[path]]'
 import { onRequest as handleAlbumWebdav } from '../functions/api/album-webdav/[[path]]'
+import { onRequest as handleMusic } from '../functions/api/music/[[path]]'
 import { onRequest as handleAtomXml } from '../functions/atom.xml'
 import { onRequest as handleHtmlFile } from '../functions/[[path]]'
 
@@ -42,6 +43,7 @@ const PREFIX_ROUTES: PrefixRoute[] = [
   { prefix: '/api/notice', handler: handleNotice, withParams: false },
   { prefix: '/api/site-settings', handler: handleSiteSettings, withParams: true },
   { prefix: '/api/album-webdav', handler: handleAlbumWebdav, withParams: false },
+  { prefix: '/api/music', handler: handleMusic, withParams: true },
 ]
 
 /** 把以 prefix 开头的 pathname 拆出剩余段 */

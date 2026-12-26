@@ -180,10 +180,19 @@ export function applySiteSettings(settings: SiteSettingsDetail | null) {
     themeConfig.music = {
       ...(themeConfig.music || {}),
       enable: settings.music.enable === true,
+      api: settings.music.api,
       server: settings.music.server,
       type: settings.music.type,
       id: settings.music.id,
       position: settings.music.position,
+      chkServer: settings.music.chkServer,
+      chkType: settings.music.chkType,
+      chkId: settings.music.chkId,
+      chkLevel: settings.music.chkLevel,
+      chkSize: settings.music.chkSize,
+      chkKeyword: settings.music.chkKeyword,
+      chkIndex: settings.music.chkIndex,
+      chkLoadLyric: settings.music.chkLoadLyric,
     }
   }
 

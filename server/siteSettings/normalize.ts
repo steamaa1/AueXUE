@@ -160,12 +160,32 @@ function normalizeBangumi(raw: Record<string, unknown>, fallback: BangumiSetting
 
 function normalizeMusic(raw: Record<string, unknown>, fallback: MusicSettings): MusicSettings {
   const position = String(raw.position || '').trim()
+  const api = String(raw.api || '').trim()
+  const level = String(raw.chkLevel || '').trim()
+  const size = String(raw.chkSize || '').trim()
+  const chkServer = String(raw.chkServer || '').trim()
+  const chkType = String(raw.chkType || '').trim()
+  const levels: MusicSettings['chkLevel'][] = ['standard', 'exhigh', 'lossless', 'hires', 'jyeffect', 'sky', 'jymaster']
+  const sizes: MusicSettings['chkSize'][] = ['128k', '320k', 'flac', 'hires', 'master']
+  const chkServers: MusicSettings['chkServer'][] = ['netease', 'tencent', 'kugou']
+  const safeChkServer = (chkServers as string[]).includes(chkServer) ? chkServer as MusicSettings['chkServer'] : fallback.chkServer
+  const safeChkType = chkType === 'playlist' || chkType === 'song' ? chkType : fallback.chkType
   return {
     enable: bool(raw.enable, fallback.enable),
+    api: api === 'chkapi' || api === 'meting' ? api : fallback.api,
     server: str(raw.server, fallback.server).trim() || fallback.server,
     type: str(raw.type, fallback.type).trim() || fallback.type,
     id: str(raw.id, fallback.id).trim(),
     position: position === 'right' ? 'right' : 'left',
+    chkServer: safeChkServer,
+    // ChKSz 的 QQ 音乐 / 酷狗只有单曲点歌接口，歌单类型自动收敛
+    chkType: safeChkServer !== 'netease' ? 'song' : safeChkType,
+    chkId: str(raw.chkId, fallback.chkId).trim(),
+    chkLevel: (levels as string[]).includes(level) ? level as MusicSettings['chkLevel'] : fallback.chkLevel,
+    chkSize: (sizes as string[]).includes(size) ? size as MusicSettings['chkSize'] : fallback.chkSize,
+    chkKeyword: str(raw.chkKeyword, fallback.chkKeyword).trim(),
+    chkIndex: Math.min(50, num(raw.chkIndex, fallback.chkIndex, 1)),
+    chkLoadLyric: bool(raw.chkLoadLyric, fallback.chkLoadLyric),
   }
 }
 

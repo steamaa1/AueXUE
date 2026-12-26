@@ -1,10 +1,9 @@
 <!--
-  固定位置音乐播放器（移植自上游 hugo-theme-aiovtue 的 music-player）：
-  左下/右下角一枚唱片按钮，点开后面板内嵌 APlayer + Meting 歌单。
+  固定位置音乐播放器：
+  左下/右下角一枚唱片按钮，点开后面板内嵌 APlayer。
 
-  之所以用 CDN 动态加载而不是打包依赖：
-  APlayer/Meting 体积不小，且只在用户点开时才需要，避免拖慢首屏。
-  加载失败时只显示错误提示，绝不影响页面其它功能。
+  歌曲列表由站内 /api/music/list 统一提供（后台可切换 Meting / ChKSz 音源），
+  因此不再依赖 Meting.js；APlayer 仍按需从 CDN 加载，加载失败不影响页面其它功能。
 -->
 <script setup lang="ts">
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
@@ -12,16 +11,36 @@ import { useThemeConfig } from '../node_modules/valaxy-theme-sakura/composables'
 
 interface MusicConfig {
   enable?: boolean
+  api?: 'meting' | 'chkapi'
   server?: string
   type?: string
   id?: string
   position?: 'left' | 'right'
+  chkServer?: string
+  chkType?: string
+  chkId?: string
+  chkLevel?: string
+  chkSize?: string
+  chkKeyword?: string
+  chkIndex?: number
+  chkLoadLyric?: boolean
+}
+
+interface MusicAudio {
+  name: string
+  artist: string
+  url: string
+  cover: string
+  lrc: string
+  type?: string
+}
+
+interface APlayerInstance {
+  destroy?: () => void
 }
 
 const APLAYER_CSS_URL = 'https://cdn.jsdelivr.net/npm/aplayer@1.10.1/dist/APlayer.min.css'
 const APLAYER_SCRIPT_URL = 'https://cdn.jsdelivr.net/npm/aplayer@1.10.1/dist/APlayer.min.js'
-const METING_SCRIPT_URL = 'https://cdn.jsdelivr.net/npm/meting@2/dist/Meting.min.js'
-const METING_API = 'https://api.i-meto.com/meting/api?server=:server&type=:type&id=:id&r=:r'
 const STORAGE_KEY = 'sakura-music-open'
 
 const themeConfig = useThemeConfig()
@@ -31,26 +50,34 @@ const music = computed<MusicConfig>(() =>
 
 const enabled = computed(() => music.value.enable === true)
 const position = computed(() => (music.value.position === 'right' ? 'right' : 'left'))
-const server = computed(() => music.value.server || 'netease')
-const type = computed(() => music.value.type || 'playlist')
+const api = computed(() => (music.value.api === 'chkapi' ? 'chkapi' : 'meting'))
 const trackId = computed(() => music.value.id || '')
+const chkId = computed(() => (music.value.chkId || '').trim())
+const keyword = computed(() => (music.value.chkKeyword || '').trim())
+/** Meting 用 server/type/id；ChKSz 用 chk* 独立配置，QQ / 酷狗还允许只用关键词 */
+const hasSource = computed(() => api.value === 'chkapi'
+  ? Boolean(chkId.value || keyword.value)
+  : Boolean(trackId.value))
 
 const open = ref(false)
 const loading = ref(false)
 const failed = ref(false)
+const errorMessage = ref('')
 const hostRef = ref<HTMLElement | null>(null)
-let metingEl: HTMLElement | null = null
+let aplayer: APlayerInstance | null = null
+let mountToken = 0
 
 /** 依次注入 script，已存在则复用 */
 function loadScript(src: string) {
   return new Promise<void>((resolve, reject) => {
+    const scriptError = () => reject(new Error('音乐播放器脚本加载失败，请稍后重试'))
     const existing = document.querySelector(`script[src="${src}"]`) as HTMLScriptElement | null
     if (existing) {
       if ((existing as any).dataset.loaded === '1')
         resolve()
       else {
         existing.addEventListener('load', () => resolve(), { once: true })
-        existing.addEventListener('error', () => reject(new Error(src)), { once: true })
+        existing.addEventListener('error', scriptError, { once: true })
       }
       return
     }
@@ -61,7 +88,7 @@ function loadScript(src: string) {
       el.dataset.loaded = '1'
       resolve()
     }, { once: true })
-    el.addEventListener('error', () => reject(new Error(src)), { once: true })
+    el.addEventListener('error', scriptError, { once: true })
     document.head.appendChild(el)
   })
 }
@@ -75,37 +102,109 @@ function loadStyle(href: string) {
   document.head.appendChild(link)
 }
 
+function destroyPlayer() {
+  if (aplayer?.destroy) {
+    try {
+      aplayer.destroy()
+    }
+    catch {
+      // APlayer 已销毁或初始化不完整时忽略
+    }
+  }
+  aplayer = null
+  if (hostRef.value)
+    hostRef.value.innerHTML = ''
+}
+
+/** 拉取统一列表：字段与 APlayer 的 audio 配置一致，错误信息原样展示给用户 */
+async function fetchAudios(): Promise<MusicAudio[]> {
+  let response: Response
+  try {
+    response = await fetch('/api/music/list', { cache: 'no-store' })
+  }
+  catch {
+    throw new Error('音乐列表请求失败，请检查网络后重试')
+  }
+
+  let data: unknown = null
+  try {
+    data = await response.json()
+  }
+  catch {
+    data = null
+  }
+
+  if (!response.ok) {
+    const message = data && typeof data === 'object' && typeof (data as { message?: unknown }).message === 'string'
+      ? (data as { message: string }).message
+      : `音乐列表加载失败（${response.status}）`
+    throw new Error(message)
+  }
+
+  if (!Array.isArray(data))
+    throw new Error('音乐接口返回格式异常')
+
+  return (data as unknown[])
+    .filter((item): item is MusicAudio => {
+      if (!item || typeof item !== 'object')
+        return false
+      const url = (item as { url?: unknown }).url
+      return typeof url === 'string' && url.length > 0
+    })
+}
+
 async function mountPlayer() {
-  if (!hostRef.value || !trackId.value)
+  if (!hostRef.value || !hasSource.value)
     return
 
+  const token = ++mountToken
   loading.value = true
   failed.value = false
+  errorMessage.value = ''
+  destroyPlayer()
 
   try {
     loadStyle(APLAYER_CSS_URL)
     await loadScript(APLAYER_SCRIPT_URL)
-    await loadScript(METING_SCRIPT_URL)
+    const audios = await fetchAudios()
+    if (token !== mountToken)
+      return
 
-    // meting-js 是自定义元素：属性变更后需要重建才能重新拉歌单
-    if (metingEl)
-      metingEl.remove()
+    if (!audios.length) {
+      failed.value = true
+      errorMessage.value = '歌曲列表为空'
+      return
+    }
 
-    const el = document.createElement('meting-js')
-    el.setAttribute('server', server.value)
-    el.setAttribute('type', type.value)
-    el.setAttribute('id', trackId.value)
-    el.setAttribute('api', METING_API)
-    el.setAttribute('theme', '#DF9193')
-    el.setAttribute('list-folded', 'true')
-    hostRef.value.appendChild(el)
-    metingEl = el
+    const APlayerCtor = (window as unknown as {
+      APlayer?: new (options: Record<string, unknown>) => APlayerInstance
+    }).APlayer
+    if (!APlayerCtor)
+      throw new Error('APlayer 加载失败')
+    if (!hostRef.value)
+      return
+
+    aplayer = new APlayerCtor({
+      container: hostRef.value,
+      audio: audios,
+      lrcType: 3,
+      mutex: true,
+      storageName: 'sakura-music',
+      theme: '#DF9193',
+      listFolded: true,
+    })
   }
-  catch {
+  catch (error) {
+    if (token !== mountToken)
+      return
     failed.value = true
+    errorMessage.value = error instanceof Error && error.message
+      ? error.message
+      : '音乐播放器加载失败，请稍后重试'
   }
   finally {
-    loading.value = false
+    if (token === mountToken)
+      loading.value = false
   }
 }
 
@@ -120,11 +219,27 @@ watch(open, (value) => {
     void mountPlayer()
 })
 
-/** 配置变化（后台改歌单）时若面板已打开则重建 */
-watch([server, type, trackId], () => {
-  if (open.value)
-    void mountPlayer()
-})
+/** 后台切换音源 / 歌单 / 音质后，若面板已打开则重建播放器 */
+watch(
+  () => [
+    api.value,
+    trackId.value,
+    chkId.value,
+    keyword.value,
+    music.value.server,
+    music.value.type,
+    music.value.chkServer,
+    music.value.chkType,
+    music.value.chkLevel,
+    music.value.chkSize,
+    music.value.chkIndex,
+    music.value.chkLoadLyric,
+  ],
+  () => {
+    if (open.value)
+      void mountPlayer()
+  },
+)
 
 function onKeydown(event: KeyboardEvent) {
   if (event.key === 'Escape' && open.value)
@@ -139,14 +254,14 @@ onMounted(() => {
 
 onUnmounted(() => {
   window.removeEventListener('keydown', onKeydown)
-  metingEl?.remove()
-  metingEl = null
+  mountToken++
+  destroyPlayer()
 })
 </script>
 
 <template>
   <div
-    v-if="enabled && trackId"
+    v-if="enabled && hasSource"
     class="sakura-music"
     :class="[`sakura-music--${position}`, { 'is-open': open }]"
   >
@@ -162,7 +277,7 @@ onUnmounted(() => {
         播放器加载中…
       </p>
       <p v-else-if="failed" class="sakura-music__hint sakura-music__hint--error">
-        音乐播放器加载失败，请稍后重试
+        {{ errorMessage || '音乐播放器加载失败，请稍后重试' }}
       </p>
 
       <div ref="hostRef" class="sakura-music__host" />

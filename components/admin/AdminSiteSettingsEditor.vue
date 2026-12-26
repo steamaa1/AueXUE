@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue'
+import { computed, onMounted, ref, watch } from 'vue'
 import type { SiteSettings, SiteSocialLink, SponsorMethod } from '../../types/siteSettings'
 
 const props = defineProps<{
@@ -113,6 +113,108 @@ function handleReset() {
 }
 
 const socialCount = computed(() => form.value.social.length)
+
+/** ChKSz 音源配置提示：QQ / 酷狗只支持单曲 */
+const chkIsNetease = computed(() => form.value.music.chkServer === 'netease')
+
+const chkIdLabel = computed(() => {
+  if (form.value.music.chkServer === 'netease')
+    return form.value.music.chkType === 'playlist' ? '歌单 ID' : '歌曲 ID'
+  return form.value.music.chkServer === 'tencent' ? '歌曲 mid（关键词模式可留空）' : '歌曲 ID（关键词模式可留空）'
+})
+
+const chkIdPlaceholder = computed(() => {
+  if (form.value.music.chkServer === 'netease')
+    return form.value.music.chkType === 'playlist' ? '2489775340' : '2034742057'
+  return form.value.music.chkServer === 'tencent' ? '0039MnYb0qxYhV' : '48C685F679FFC7CF08B8A8341CA9DB44'
+})
+
+watch(
+  () => [form.value.music.api, form.value.music.chkServer],
+  () => {
+    if (form.value.music.api !== 'chkapi')
+      return
+    // QQ 音乐 / 酷狗在 ChKSz 只有点歌接口，没有歌单 / 专辑
+    if (form.value.music.chkServer !== 'netease' && form.value.music.chkType !== 'song')
+      form.value.music.chkType = 'song'
+  },
+)
+
+type ChkszKeySource = 'db' | 'env' | null
+
+const chkszKeySource = ref<ChkszKeySource | undefined>(undefined)
+const chkszKeyInput = ref('')
+const chkszKeySaving = ref(false)
+const chkszKeyNotice = ref<{ type: 'success' | 'error', text: string } | null>(null)
+
+async function refreshMusicStatus() {
+  try {
+    const response = await fetch('/api/music/status', { cache: 'no-store' })
+    if (!response.ok)
+      return
+    const data = await response.json() as { chkszKeySource?: unknown, chkszConfigured?: unknown }
+    if (data.chkszKeySource === 'db' || data.chkszKeySource === 'env' || data.chkszKeySource === null)
+      chkszKeySource.value = data.chkszKeySource
+    else if (typeof data.chkszConfigured === 'boolean')
+      chkszKeySource.value = data.chkszConfigured ? 'env' : null
+  }
+  catch {
+    // 本地开发没有该接口时忽略，仅不显示 Key 状态
+  }
+}
+
+async function saveChkszApiKey() {
+  const apikey = chkszKeyInput.value.trim()
+  chkszKeyNotice.value = null
+  if (!apikey) {
+    chkszKeyNotice.value = { type: 'error', text: '请先粘贴 chksz_ 开头的 API Key' }
+    return
+  }
+  chkszKeySaving.value = true
+  try {
+    const response = await fetch('/api/music/secret', {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ apikey }),
+    })
+    const data = await response.json().catch(() => null) as { message?: unknown } | null
+    if (!response.ok)
+      throw new Error(typeof data?.message === 'string' ? data.message : `保存失败（${response.status}）`)
+    chkszKeyInput.value = ''
+    chkszKeySource.value = 'db'
+    chkszKeyNotice.value = { type: 'success', text: 'ChKSz API Key 已保存，刷新前台页面后生效' }
+    await refreshMusicStatus()
+  }
+  catch (error) {
+    chkszKeyNotice.value = { type: 'error', text: error instanceof Error ? error.message : '保存 ChKSz API Key 失败' }
+  }
+  finally {
+    chkszKeySaving.value = false
+  }
+}
+
+async function clearChkszApiKey() {
+  if (typeof window !== 'undefined' && !window.confirm('确定清除后台保存的 ChKSz API Key 吗？清除后会回退到 Worker 环境变量（如果已配置）。'))
+    return
+  chkszKeyNotice.value = null
+  chkszKeySaving.value = true
+  try {
+    const response = await fetch('/api/music/secret', { method: 'DELETE' })
+    const data = await response.json().catch(() => null) as { message?: unknown } | null
+    if (!response.ok)
+      throw new Error(typeof data?.message === 'string' ? data.message : `清除失败（${response.status}）`)
+    chkszKeyNotice.value = { type: 'success', text: '已清除后台保存的 ChKSz API Key' }
+    await refreshMusicStatus()
+  }
+  catch (error) {
+    chkszKeyNotice.value = { type: 'error', text: error instanceof Error ? error.message : '清除 ChKSz API Key 失败' }
+  }
+  finally {
+    chkszKeySaving.value = false
+  }
+}
+
+onMounted(refreshMusicStatus)
 </script>
 
 <template>
@@ -401,31 +503,19 @@ const socialCount = computed(() => form.value.social.length)
     <section class="site-settings__section">
       <h2 class="site-settings__title">音乐播放器</h2>
       <p class="site-settings__hint">
-        页面角落的固定唱片按钮，点开后在面板内播放歌单。需要重新构建部署后生效。
+        页面角落的固定唱片按钮，点开后在面板内播放。歌曲列表由站内接口统一提供，保存后前台刷新即生效；
+        Meting 与 ChKSz 的配置各自保存，可随时切换回来。
       </p>
       <div class="site-settings__checks">
         <label><input v-model="form.music.enable" type="checkbox"> 启用音乐播放器</label>
       </div>
       <div class="site-settings__grid">
         <label class="site-settings__field">
-          <span>音乐平台</span>
-          <select v-model="form.music.server">
-            <option value="netease">网易云</option>
-            <option value="tencent">QQ 音乐</option>
-            <option value="kugou">酷狗</option>
+          <span>接口来源</span>
+          <select v-model="form.music.api">
+            <option value="meting">Meting（i-meto）</option>
+            <option value="chkapi">ChKSz API</option>
           </select>
-        </label>
-        <label class="site-settings__field">
-          <span>资源类型</span>
-          <select v-model="form.music.type">
-            <option value="playlist">歌单</option>
-            <option value="album">专辑</option>
-            <option value="song">单曲</option>
-          </select>
-        </label>
-        <label class="site-settings__field">
-          <span>歌单 / 专辑 ID</span>
-          <input v-model="form.music.id" type="text" placeholder="2489775340">
         </label>
         <label class="site-settings__field">
           <span>停靠位置</span>
@@ -435,6 +525,143 @@ const socialCount = computed(() => form.value.social.length)
           </select>
         </label>
       </div>
+
+      <template v-if="form.music.api === 'meting'">
+        <div class="site-settings__grid">
+          <label class="site-settings__field">
+            <span>音乐平台</span>
+            <select v-model="form.music.server">
+              <option value="netease">网易云</option>
+              <option value="tencent">QQ 音乐</option>
+              <option value="kugou">酷狗</option>
+            </select>
+          </label>
+          <label class="site-settings__field">
+            <span>资源类型</span>
+            <select v-model="form.music.type">
+              <option value="playlist">歌单</option>
+              <option value="album">专辑</option>
+              <option value="song">单曲</option>
+            </select>
+          </label>
+          <label class="site-settings__field">
+            <span>歌单 / 专辑 ID</span>
+            <input v-model="form.music.id" type="text" placeholder="2489775340">
+          </label>
+        </div>
+        <p class="site-settings__hint">
+          当前使用 Meting（i-meto）音源；切到 ChKSz 时这里的配置会保留，之后再切回无需重填。
+        </p>
+      </template>
+
+      <template v-else>
+        <div class="site-settings__grid">
+          <label class="site-settings__field">
+            <span>ChKSz 平台</span>
+            <select v-model="form.music.chkServer">
+              <option value="netease">网易云</option>
+              <option value="tencent">QQ 音乐</option>
+              <option value="kugou">酷狗</option>
+            </select>
+          </label>
+          <label class="site-settings__field">
+            <span>资源类型</span>
+            <select v-model="form.music.chkType">
+              <option v-if="chkIsNetease" value="playlist">歌单</option>
+              <option value="song">单曲</option>
+            </select>
+          </label>
+          <label class="site-settings__field">
+            <span>{{ chkIdLabel }}</span>
+            <input v-model="form.music.chkId" type="text" :placeholder="chkIdPlaceholder">
+          </label>
+          <label v-if="chkIsNetease" class="site-settings__field">
+            <span>网易云音质</span>
+            <select v-model="form.music.chkLevel">
+              <option value="standard">标准（standard）</option>
+              <option value="exhigh">较高（exhigh）</option>
+              <option value="lossless">无损（lossless）</option>
+              <option value="hires">Hi-Res（hires）</option>
+              <option value="jyeffect">高清环绕（jyeffect）</option>
+              <option value="sky">沉浸环绕（sky）</option>
+              <option value="jymaster">超清母带（jymaster）</option>
+            </select>
+          </label>
+          <label v-else-if="form.music.chkServer === 'tencent' || form.music.chkServer === 'kugou'" class="site-settings__field">
+            <span>音质</span>
+            <select v-model="form.music.chkSize">
+              <option value="128k">128k</option>
+              <option value="320k">320k</option>
+              <option value="flac">无损（flac）</option>
+              <option value="hires">Hi-Res（hires）</option>
+              <option value="master">母带（master）</option>
+            </select>
+          </label>
+        </div>
+
+        <div v-if="!chkIsNetease" class="site-settings__grid">
+          <label class="site-settings__field">
+            <span>关键词（可选）</span>
+            <input v-model="form.music.chkKeyword" type="text" placeholder="晴天">
+          </label>
+          <label class="site-settings__field">
+            <span>搜索结果序号（1-50）</span>
+            <input v-model.number="form.music.chkIndex" type="number" min="1" max="50">
+          </label>
+        </div>
+
+        <div class="site-settings__checks">
+          <label><input v-model="form.music.chkLoadLyric" type="checkbox"> 加载歌词（ChKSz 下会按需额外消耗额度）</label>
+        </div>
+
+        <p class="site-settings__hint">
+          ChKSz 免费额度默认 20 次/分钟、50 次/天：歌单只拉曲目列表，播放某首时才解析播放地址；
+          QQ 音乐 / 酷狗只支持单曲点歌（关键词优先于 ID/mid，不填关键词则按 mid / ID 直接解析）；
+          ChKSz 不提供网易云专辑，也不提供 QQ / 酷狗歌单与专辑。
+        </p>
+        <div class="site-settings__key-row">
+          <label class="site-settings__field">
+            <span>ChKSz API Key（后台保存优先，环境变量兜底）</span>
+            <input
+              v-model="chkszKeyInput"
+              type="password"
+              autocomplete="off"
+              placeholder="粘贴 chksz_ 开头的 Key，保存后输入框会清空"
+              @keydown.enter.prevent="saveChkszApiKey"
+            >
+          </label>
+          <div class="site-settings__key-actions">
+            <button type="button" class="site-settings__add" :disabled="chkszKeySaving" @click="saveChkszApiKey">
+              {{ chkszKeySaving ? '保存中…' : '保存 API Key' }}
+            </button>
+            <button
+              v-if="chkszKeySource === 'db'"
+              type="button"
+              class="site-settings__add site-settings__add--danger"
+              :disabled="chkszKeySaving"
+              @click="clearChkszApiKey"
+            >
+              清除后台 Key
+            </button>
+          </div>
+        </div>
+        <div
+          v-if="chkszKeyNotice"
+          class="site-settings__notice"
+          :class="`site-settings__notice--${chkszKeyNotice.type}`"
+        >
+          {{ chkszKeyNotice.text }}
+        </div>
+        <p class="site-settings__hint">
+          Key 保存在仅管理员可读写的私有表，不进入公开站点设置与前端产物；后台只显示状态，不回显明文。
+          当前：
+          <template v-if="chkszKeySource === 'db'">已由后台保存（优先使用）。</template>
+          <template v-else-if="chkszKeySource === 'env'">来自 Worker 环境变量 <code>CHKSZ_API_KEY</code>。</template>
+          <template v-else-if="chkszKeySource === null">未配置。</template>
+          <template v-else>未知（接口不可用或未部署）。</template>
+          保存 / 清除 Key 后会清空 ChKSz 缓存。
+        </p>
+      </template>
     </section>
 
     <section class="site-settings__section">
@@ -619,6 +846,7 @@ const socialCount = computed(() => form.value.social.length)
 
     input[type='text'],
     input[type='number'],
+    input[type='password'],
     select,
     textarea {
       width: 100%;
@@ -654,6 +882,23 @@ const socialCount = computed(() => form.value.social.length)
     border: 1px solid var(--admin-subtle-border);
     border-radius: 6px;
     background: var(--admin-field-bg, #fff);
+  }
+
+  /* ChKSz API Key：输入框 + 保存 / 清除按钮 */
+  &__key-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 0.75rem;
+
+    .site-settings__field {
+      flex: 1 1 280px;
+    }
+  }
+
+  &__key-actions {
+    display: flex;
+    gap: 0.5rem;
   }
 
   &__checks {
@@ -730,6 +975,16 @@ const socialCount = computed(() => form.value.social.length)
     &:hover {
       border-color: var(--admin-pink);
       color: #df9193;
+    }
+
+    &:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    &--danger {
+      color: #c0392b;
+      border-color: #f0c8c2;
     }
   }
 
