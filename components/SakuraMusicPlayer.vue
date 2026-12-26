@@ -8,6 +8,8 @@
 <script setup lang="ts">
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import { useThemeConfig } from '../node_modules/valaxy-theme-sakura/composables'
+import type { MusicListAudio } from '../utils/musicListCache'
+import { readMusicListCache, writeMusicListCache } from '../utils/musicListCache'
 
 interface MusicConfig {
   enable?: boolean
@@ -26,14 +28,7 @@ interface MusicConfig {
   chkLoadLyric?: boolean
 }
 
-interface MusicAudio {
-  name: string
-  artist: string
-  url: string
-  cover: string
-  lrc: string
-  type?: string
-}
+type MusicAudio = MusicListAudio
 
 interface APlayerInstance {
   destroy?: () => void
@@ -137,7 +132,12 @@ function destroyPlayer() {
 }
 
 /** 拉取统一列表：字段与 APlayer 的 audio 配置一致，错误信息原样展示给用户 */
-async function fetchAudios(): Promise<MusicAudio[]> {
+async function fetchAudios(key: string): Promise<MusicAudio[]> {
+  // 同一页面会话内复用（刷新页面后缓存清空）；面板收起再展开、SPA 重挂都不重复请求
+  const cached = readMusicListCache(key)
+  if (cached)
+    return cached
+
   let response: Response
   try {
     response = await fetch('/api/music/list', { cache: 'no-store' })
@@ -164,13 +164,16 @@ async function fetchAudios(): Promise<MusicAudio[]> {
   if (!Array.isArray(data))
     throw new Error('音乐接口返回格式异常')
 
-  return (data as unknown[])
+  const audios = (data as unknown[])
     .filter((item): item is MusicAudio => {
       if (!item || typeof item !== 'object')
         return false
       const url = (item as { url?: unknown }).url
       return typeof url === 'string' && url.length > 0
     })
+
+  writeMusicListCache(key, audios)
+  return audios
 }
 
 async function mountPlayer() {
@@ -196,7 +199,7 @@ async function mountPlayer() {
   try {
     loadStyle(APLAYER_CSS_URL)
     await loadScript(APLAYER_SCRIPT_URL)
-    const audios = await fetchAudios()
+    const audios = await fetchAudios(key)
     if (token !== mountToken)
       return
 
