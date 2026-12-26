@@ -2,6 +2,7 @@
 import { computed } from 'vue'
 import { useThemeConfig } from '../node_modules/valaxy-theme-sakura/composables'
 import type { SakuraImageCardProps } from '../node_modules/valaxy-theme-sakura/components/SakuraImageCard.vue'
+import { resolveImage } from '../node_modules/valaxy-theme-sakura/utils'
 import { usePostNeighbors } from '../composables/usePostNeighbors'
 
 const props = withDefaults(defineProps<{
@@ -16,12 +17,19 @@ const themeConfig = useThemeConfig()
 const { prev, next } = usePostNeighbors()
 
 const navigationMerge = computed(() => themeConfig.value.postFooter?.navigationMerge || false)
+
+// 与首页卡片、文章头图保持一致：文章未设置封面时回退到站点默认封面，
+// 否则 SakuraImageCard 会显示空白占位图标。
+const defaultCover = computed(() => {
+  const image = themeConfig.value.postList?.defaultImage
+  return (image ? resolveImage(image) : '') || ''
+})
 </script>
 
 <template>
   <div v-if="prev?.path || next?.path" class="sakura-post-nav" :class="{ 'flex is-merge': navigationMerge }">
     <SakuraImageCard
-      v-if="prev?.path" v-bind="{ ...props, src: prev.cover, to: prev.path }"
+      v-if="prev?.path" v-bind="{ ...props, src: prev.cover || defaultCover, to: prev.path }"
       class="card-prev"
     >
       <div class="sakura-post-nav-content">
@@ -34,7 +42,7 @@ const navigationMerge = computed(() => themeConfig.value.postFooter?.navigationM
       </div>
     </SakuraImageCard>
     <SakuraImageCard
-      v-if="next?.path" v-bind="{ ...props, src: next.cover, to: next.path }"
+      v-if="next?.path" v-bind="{ ...props, src: next.cover || defaultCover, to: next.path }"
       class="card-next"
     >
       <div class="sakura-post-nav-content">
